@@ -257,6 +257,7 @@ h2 {
 }
 
 @media (max-width: 520px) {
+  .menu__icono a { padding: 0 0.3rem; }
   .menu a { padding: 0 0.4rem; font-size: 0.72rem; letter-spacing: 0.03em; }
   .marca span { display: none; }
   .ficha { grid-template-columns: 1fr; }
@@ -267,3 +268,17 @@ h2 {
   .contacto span { padding-top: 0.6rem; }
   .contacto a { min-height: 44px; }
 }
+
+/* Créditos del equipo en proyectos grupales */
+.equipo {
+  margin: 0 0 1rem; padding-left: 0.75rem; border-left: 2px solid var(--senal);
+  font-size: 0.95rem; color: var(--tinta-2);
+}
+
+/* Íconos de GitHub y LinkedIn en la barra */
+.menu__icono a { padding: 0 0.5rem; }
+.menu__icono svg { display: block; }
+
+/* Redes en el pie */
+.pie__redes { display: flex; gap: 1rem; list-style: none; margin: 0; padding: 0; }
+.pie__redes a { display: inline-flex; align-items: center; min-height: 44px; }

@@ -293,3 +293,80 @@ h2 {
   margin: 2rem 0 0; max-width: 46rem; font-size: 0.88rem; line-height: 1.55;
   color: var(--tinta-2); border-top: 1px solid var(--linea); padding-top: 1rem;
 }
+
+/* ── Informes de proyecto (proyecto.html) y enlaces desde la lista ── */
+.proyecto__portada {
+  display: block; margin: 0 0 1rem; max-width: 42rem;
+  border: 1px solid var(--linea); aspect-ratio: 16 / 9; object-fit: cover; width: 100%; height: auto;
+}
+.enlaces a.enlace-informe { color: var(--senal); font-weight: 600; }
+.enlaces a.enlace-informe::after { content: "→"; }
+
+.informe { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+.informe__volver {
+  display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 1.5rem;
+  font-family: var(--mono); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.informe h1 { font-size: clamp(2.6rem, 9vw, 6rem); margin-bottom: 1rem; }
+.informe__resumen { max-width: 44rem; font-size: clamp(1.1rem, 2vw, 1.3rem); line-height: 1.5; margin: 0 0 1.25rem; }
+.informe__acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0 0; }
+.informe__seccion { border-top: 1.5px solid var(--linea-fuerte); padding-top: 1.5rem; margin-top: 3rem; }
+.informe__seccion h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin: 0 0 1rem; line-height: 1.15; }
+.informe__seccion p { max-width: 44rem; margin: 0 0 1rem; white-space: pre-line; }
+.informe__fotos { display: grid; gap: 1.25rem; margin: 1.5rem 0 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.informe__fotos figure { margin: 0; }
+.informe__fotos img { display: block; width: 100%; height: auto; border: 1px solid var(--linea); background: var(--papel-2); }
+.informe__fotos figcaption { margin-top: 0.4rem; font-size: 0.88rem; color: var(--tinta-2); }
+.documentos { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea); max-width: 44rem; }
+.documentos li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--linea); }
+.documentos span { font-family: var(--mono); font-size: 0.8rem; color: var(--tinta-2); white-space: nowrap; }
+.estado { padding: 2rem 0; color: var(--tinta-2); }
+.solo-impresion { display: none; }
+
+@media print {
+  .barra, .pie, .informe__volver, .informe__acciones, .saltar { display: none !important; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .informe { padding: 0; }
+  .informe h1 { font-size: 30pt; }
+  .informe__seccion { break-inside: auto; margin-top: 1.5rem; }
+  .informe__fotos { grid-template-columns: 1fr 1fr; }
+  .informe__fotos figure { break-inside: avoid; }
+  .solo-impresion { display: block; }
+  a { color: #000; text-decoration: none; }
+  .documentos a::after { content: " (" attr(href) ")"; font-size: 8pt; word-break: break-all; }
+}
+
+/* ── Admin (admin.html) ─────────────────────────────── */
+.admin { padding-block: 2rem 4rem; }
+.admin h1 { font-size: clamp(2rem, 6vw, 3.5rem); margin-bottom: 1.5rem; }
+.admin label { display: block; font-weight: 600; margin: 1rem 0 0.35rem; }
+.admin input[type="text"], .admin textarea, .admin select {
+  width: 100%; max-width: 44rem; font: inherit; color: var(--tinta); background: var(--papel);
+  border: 1.5px solid var(--tinta-2); border-radius: 2px; padding: 0.6rem 0.7rem; min-height: 44px;
+}
+.admin textarea { min-height: 8rem; resize: vertical; }
+.admin .codigo { max-width: 12rem; font-family: var(--mono); font-size: 1.4rem; letter-spacing: 0.3em; }
+.admin button {
+  font: inherit; font-weight: 600; min-height: 44px; padding: 0 1rem; cursor: pointer;
+  border: 1.5px solid var(--linea-fuerte); background: transparent; color: var(--tinta); border-radius: 2px;
+}
+.admin button:hover { background: var(--tinta); color: var(--papel); }
+.admin button.principal { background: var(--senal); border-color: var(--senal); color: var(--senal-tinta); }
+.admin button.peligro { border-color: var(--senal); color: var(--senal); }
+.admin button:disabled { opacity: 0.55; cursor: progress; }
+.fila { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 1rem 0; }
+.aviso { margin: 1rem 0; padding: 0.75rem 1rem; border-left: 3px solid var(--senal); background: var(--papel-2); }
+.aviso--ok { border-left-color: var(--ok); }
+.admin fieldset { border: 1px solid var(--linea); padding: 1rem; margin: 1.25rem 0; max-width: 46rem; }
+.admin legend { font-family: var(--mono); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0 0.4rem; }
+.archivos { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; max-width: 46rem; }
+.archivos li { display: grid; grid-template-columns: 6rem 1fr; gap: 0.75rem; align-items: start; border-bottom: 1px solid var(--linea); padding-bottom: 0.75rem; }
+.archivos img { width: 6rem; height: 4.5rem; object-fit: cover; border: 1px solid var(--linea); }
+.archivos .icono-doc { width: 6rem; height: 4.5rem; display: grid; place-items: center; border: 1px solid var(--linea); font-family: var(--mono); font-size: 0.8rem; }
+.archivos .fila { margin: 0.4rem 0 0; }
+.elegir-fotos { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.elegir-fotos label { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 400; margin: 0; min-height: 44px; }
+.elegir-fotos img { width: 3.5rem; height: 2.6rem; object-fit: cover; border: 1px solid var(--linea); }
+.check { display: inline-flex !important; align-items: center; gap: 0.5rem; min-height: 44px; }
+.check input { width: 1.2rem; height: 1.2rem; }
+.barra-guardar { position: sticky; bottom: 0; background: var(--papel); border-top: 1px solid var(--linea); padding: 0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom)); margin-top: 2rem; }

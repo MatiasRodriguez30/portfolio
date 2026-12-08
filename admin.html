@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin del portfolio</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="envoltura barra__fila">
+      <a class="marca" href="/">matidevs<span aria-hidden="true">.site</span></a>
+      <nav aria-label="Admin"><ul class="menu"><li><button id="salir" type="button" hidden>Salir</button></li></ul></nav>
+    </div>
+  </header>
+
+  <main class="admin envoltura">
+    <h1>Admin del portfolio</h1>
+    <div id="mensaje" role="status" aria-live="polite"></div>
+
+    <section id="login" hidden aria-labelledby="t-login">
+      <h2 id="t-login">Entrar</h2>
+      <p>Te mando un código de 6 dígitos al bot de Telegram. Vence en 10 minutos.</p>
+      <div class="fila"><button id="pedir" type="button" class="principal">Mandarme el código</button></div>
+      <form id="form-entrar">
+        <label for="codigo">Código</label>
+        <input id="codigo" class="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+        <div class="fila"><button type="submit" class="principal">Entrar</button></div>
+      </form>
+    </section>
+
+    <section id="panel" hidden>
+      <label for="proyecto">Proyecto</label>
+      <select id="proyecto"></select>
+
+      <fieldset>
+        <legend>Informe</legend>
+        <label class="check"><input id="publicado" type="checkbox"> Publicado (se ve en el portfolio)</label>
+        <label for="resumen">Resumen</label>
+        <textarea id="resumen" maxlength="5000" placeholder="De qué se trata, para quién es, qué resolviste."></textarea>
+        <p class="aviso-demo">El aviso de <strong>Demo</strong> se agrega solo en el informe publicado.</p>
+      </fieldset>
+
+      <h2>Secciones</h2>
+      <p class="seccion__nota">Separá párrafos con una línea en blanco. Las fotos se eligen de las que subas abajo.</p>
+      <div id="secciones"></div>
+      <div class="fila"><button id="agregar" type="button">Agregar sección</button></div>
+
+      <h2>Imágenes y documentos</h2>
+      <fieldset>
+        <legend>Subir</legend>
+        <label for="archivo">Archivos (JPG, PNG, WebP, GIF hasta 10 MB · PDF, DOCX, XLSX, PPTX, MD, TXT hasta 25 MB)</label>
+        <input id="archivo" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.docx,.xlsx,.pptx,.md,.txt">
+        <label for="desc-nueva">Descripción (opcional, se aplica a todos)</label>
+        <input id="desc-nueva" type="text" maxlength="300">
+        <div class="fila"><button id="subir" type="button" class="principal">Subir</button></div>
+        <p class="seccion__nota">Las imágenes se guardan como WebP sin metadatos (se borra la ubicación GPS).</p>
+      </fieldset>
+      <ul id="archivos" class="archivos"></ul>
+
+      <div class="barra-guardar">
+        <div class="fila">
+          <button id="guardar" type="button" class="principal">Guardar informe</button>
+          <a id="ver" class="boton" href="#" target="_blank" rel="noopener">Ver informe</a>
+          <span id="estado-guardado" class="seccion__nota"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="config.js"></script>
+  <script src="admin.js" defer></script>
+</body>
+</html>

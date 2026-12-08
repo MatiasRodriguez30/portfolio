@@ -1,0 +1,24 @@
+# API del portfolio en el homelab. Datos en el disco USB.
+#   docker compose up -d --build
+# Se publica por el túnel como portfolioapi.matidevs.site -> 127.0.0.1:8095.
+name: portfolio
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATOS_DIR: /datos
+    volumes:
+      - type: bind
+        source: ${DATOS_DIR:-/srv/datos/portfolio/datos}
+        target: /datos
+        bind:
+          create_host_path: false
+    ports:
+      - "127.0.0.1:8095:8000"
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/salud')"]
+      interval: 60s
+      timeout: 5s

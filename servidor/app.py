@@ -111,6 +111,17 @@ CREATE TABLE IF NOT EXISTS eventos (
   dispositivo TEXT
 );
 CREATE INDEX IF NOT EXISTS eventos_proyecto ON eventos (proyecto, creado);
+CREATE TABLE IF NOT EXISTS visitas (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  creado REAL NOT NULL,
+  dia TEXT NOT NULL,
+  ruta TEXT NOT NULL,
+  referente TEXT,
+  visitante TEXT NOT NULL,
+  pais TEXT,
+  dispositivo TEXT
+);
+CREATE INDEX IF NOT EXISTS visitas_creado ON visitas (creado);
 CREATE TABLE IF NOT EXISTS ajustes (
   clave TEXT PRIMARY KEY,
   valor TEXT NOT NULL
@@ -148,9 +159,36 @@ def iniciar() -> None:
 # cambia cada día. Nada de IPs, cookies ni user agents completos.
 
 TIPOS_EVENTO = ("informe", "demo", "codigo")
+PROPIOS = ("matidevs.site", "www.matidevs.site")
 BOTS = ("bot", "crawler", "spider", "slurp", "facebookexternalhit", "preview", "headless",
         "lighthouse", "curl", "wget", "python-requests", "httpx", "go-http", "monitor")
 REPETIDO_MINUTOS = 30
+
+
+def _limpiar_ruta(ruta: str) -> str:
+    ruta = (ruta or "/").split("?")[0].split("#")[0].strip() or "/"
+    if not ruta.startswith("/"):
+        ruta = "/" + ruta
+    return ruta[:120]
+
+
+def _limpiar_referente(referente: str) -> str | None:
+    if not referente:
+        return None
+    host = (urllib.parse.urlparse(referente.strip()).hostname or "").lower()
+    if not host or host in PROPIOS:
+        return None
+    for prefijo in ("www.", "m.", "l."):
+        if host.startswith(prefijo):
+            host = host[len(prefijo):]
+    return host[:120]
+
+
+def _normalizar_pais(pais: str | None) -> str | None:
+    pais = (pais or "").strip().upper()[:2] or None
+    if not pais or len(pais) != 2 or not pais.isalpha() or pais in ("XX", "T1"):
+        return None
+    return pais
 
 
 def _dia_argentina() -> str:
@@ -173,9 +211,7 @@ def registrar_evento(ip: str, ua: str, pais: str | None, proyecto: str, tipo: st
         return False
     if not ua or any(b in ua.lower() for b in BOTS):
         return False
-    pais = (pais or "").upper()[:2] or None
-    if pais in ("XX", "T1"):  # desconocido / Tor
-        pais = None
+    pais = _normalizar_pais(pais)
     dia = _dia_argentina()
     ahora = time.time()
     with conexion() as c:
@@ -191,6 +227,28 @@ def registrar_evento(ip: str, ua: str, pais: str | None, proyecto: str, tipo: st
     return True
 
 
+def registrar_visita(ip: str, ua: str, pais: str | None, ruta: str, referente: str = "") -> bool:
+    """Guarda una visita a una página del sitio; devuelve False si es bot o recarga reciente."""
+    if not ua or any(b in ua.lower() for b in BOTS):
+        return False
+    pais = _normalizar_pais(pais)
+    ruta_limpia = _limpiar_ruta(ruta)
+    ref_limpio = _limpiar_referente(referente)
+    dia = _dia_argentina()
+    ahora = time.time()
+    with conexion() as c:
+        visitante = _visitante(c, dia, ip, ua)
+        repetido = c.execute(
+            "SELECT 1 FROM visitas WHERE visitante = ? AND ruta = ? AND creado > ?",
+            (visitante, ruta_limpia, ahora - REPETIDO_MINUTOS * 60)).fetchone()
+        if repetido:
+            return False
+        c.execute("INSERT INTO visitas (creado, dia, ruta, referente, visitante, pais, dispositivo)"
+                  " VALUES (?, ?, ?, ?, ?, ?, ?)",
+                  (ahora, dia, ruta_limpia, ref_limpio, visitante, pais, _dispositivo(ua)))
+    return True
+
+
 def _contar_paises(filas) -> list:
     paises: dict[str, int] = {}
     for f in filas:
@@ -199,12 +257,24 @@ def _contar_paises(filas) -> list:
     return sorted(paises.items(), key=lambda x: -x[1])[:10]
 
 
+def _contar_campo(filas, campo: str, vacio: str, limite: int = 8) -> list:
+    conteo: dict[str, int] = {}
+    for f in filas:
+        clave = f[campo] or vacio
+        conteo[clave] = conteo.get(clave, 0) + 1
+    return sorted(conteo.items(), key=lambda x: -x[1])[:limite]
+
+
 def estadisticas_proyectos() -> dict:
     hoy = time.time()
+    dia_hoy = _dia_argentina()
     desde_7, desde_30 = hoy - 7 * 86400, hoy - 30 * 86400
     with conexion() as c:
         filas = c.execute("SELECT * FROM eventos ORDER BY creado DESC").fetchall()
+        visitas_filas = c.execute("SELECT * FROM visitas ORDER BY creado DESC").fetchall()
     recientes_30 = [f for f in filas if f["creado"] >= desde_30]
+    visitas_30 = [f for f in visitas_filas if f["creado"] >= desde_30]
+    visitas_hoy = [f for f in visitas_30 if f["dia"] == dia_hoy]
     dias = [time.strftime("%Y-%m-%d", time.gmtime(hoy - 3 * 3600 - i * 86400)) for i in range(29, -1, -1)]
 
     def serie(eventos) -> list:
@@ -220,6 +290,29 @@ def estadisticas_proyectos() -> dict:
         "paises": _contar_paises(recientes_30),
         "recientes": [{"creado": f["creado"], "proyecto": f["proyecto"], "tipo": f["tipo"], "pais": f["pais"],
                        "dispositivo": f["dispositivo"]} for f in filas[:25]],
+        "sitio": {
+            "hoy": {
+                "visitas": len(visitas_hoy),
+                "personas": len({(f["visitante"], f["dia"]) for f in visitas_hoy}),
+            },
+            "ultimos_30": {
+                "visitas": len(visitas_30),
+                "personas": len({(f["visitante"], f["dia"]) for f in visitas_30}),
+            },
+            "totales": {
+                "visitas": len(visitas_filas),
+                "personas": len({(f["visitante"], f["dia"]) for f in visitas_filas}),
+            },
+            "dispositivos": {
+                "computadora": sum(1 for f in visitas_30 if f["dispositivo"] == "computadora"),
+                "celular": sum(1 for f in visitas_30 if f["dispositivo"] == "celular"),
+            },
+            "paises": _contar_paises(visitas_30),
+            "referentes": _contar_campo(visitas_30, "referente", "Directo"),
+            "paginas": _contar_campo(visitas_30, "ruta", "/"),
+            "recientes": [{"creado": f["creado"], "ruta": f["ruta"], "referente": f["referente"],
+                           "pais": f["pais"], "dispositivo": f["dispositivo"]} for f in visitas_filas[:30]],
+        },
         "proyectos": {},
     }
     for slug, titulo in PROYECTOS.items():
@@ -481,6 +574,21 @@ async def evento(request: Request):
             ip = request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "")
             registrar_evento(ip, request.headers.get("user-agent", ""), request.headers.get("cf-ipcountry"),
                              str(datos.get("p", "")), str(datos.get("t", "")))
+        except (ValueError, AttributeError):
+            pass
+    return Response(status_code=204)
+
+
+@app.post("/api/visita", status_code=204)
+async def visita(request: Request):
+    """Lo manda visitas.js con sendBeacon al cargar una página del portfolio. Siempre 204."""
+    cuerpo = await request.body()
+    if len(cuerpo) <= 1024:
+        try:
+            datos = json.loads(cuerpo or b"{}")
+            ip = request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "")
+            registrar_visita(ip, request.headers.get("user-agent", ""), request.headers.get("cf-ipcountry"),
+                             str(datos.get("ruta", "/")), str(datos.get("ref", "")))
         except (ValueError, AttributeError):
             pass
     return Response(status_code=204)

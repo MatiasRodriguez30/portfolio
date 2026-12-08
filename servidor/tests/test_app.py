@@ -205,3 +205,31 @@ def test_eventos_por_proyecto(cliente):
     # No se guardan IPs ni user agents.
     crudo = (Path(cliente.app_mod.DB)).read_bytes()
     assert b"181.1.1.1" not in crudo and b"iPhone" not in crudo
+
+
+def _visita(c, ruta="/", ref="", ua=NAVEGADOR, ip="181.1.1.1", pais="US"):
+    return c.post("/api/visita", content=json.dumps({"ruta": ruta, "ref": ref}),
+                  headers={"Content-Type": "text/plain", "User-Agent": ua,
+                           "CF-Connecting-IP": ip, "CF-IPCountry": pais})
+
+
+def test_visitas_al_sitio(cliente):
+    assert _visita(cliente, "/", "https://www.bing.com/search?q=matidevs", ip="52.1.1.1", pais="US").status_code == 204
+    _visita(cliente, "/", "", ip="52.1.1.1", pais="US")                     # repetida en 30 min: no cuenta
+    _visita(cliente, "/proyecto?p=pala", "https://matidevs.site/", ip="52.1.1.1", pais="US")  # otra ruta: sí cuenta
+    _visita(cliente, "/", "", ua=CELULAR, ip="190.9.9.9", pais="AR")
+    _visita(cliente, "/", "", ua="Googlebot/2.1", ip="66.1.1.1", pais="US") # bot: no cuenta
+    _visita(cliente, "/", "", ip="9.9.9.9", pais="T1")                      # Tor -> país None ("?")
+    assert cliente.post("/api/visita", content=b"no es json", headers={"User-Agent": NAVEGADOR}).status_code == 204
+
+    _entrar(cliente)
+    sitio = cliente.get("/api/admin/estadisticas").json()["sitio"]
+    assert sitio["ultimos_30"] == {"visitas": 4, "personas": 3}
+    assert sitio["hoy"] == {"visitas": 4, "personas": 3}
+    assert sitio["dispositivos"] == {"computadora": 3, "celular": 1}
+    assert dict(sitio["paises"]) == {"US": 2, "AR": 1, "?": 1}
+    assert dict(sitio["referentes"]) == {"Directo": 3, "bing.com": 1}
+    assert dict(sitio["paginas"]) == {"/": 3, "/proyecto": 1}
+    assert len(sitio["recientes"]) == 4
+    crudo = (Path(cliente.app_mod.DB)).read_bytes()
+    assert b"52.1.1.1" not in crudo and b"190.9.9.9" not in crudo and b"iPhone" not in crudo

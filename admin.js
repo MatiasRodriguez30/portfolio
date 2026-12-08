@@ -147,6 +147,7 @@
     pintarActividad(q("[data-actividad]"), filtro ? fuente.recientes.map(function (r) {
       return Object.assign({ proyecto: filtro }, r);
     }) : visitas.recientes);
+    pintarSitio(q("[data-sitio]"), visitas.sitio);
   }
 
   function grafico(serie) {
@@ -232,18 +233,54 @@
     });
   }
 
-  function pintarPaises(ul, paises) {
-    if (!paises.length) {
-      var v = document.createElement("li"); v.className = "vacio"; v.textContent = "Sin visitas todavía."; ul.appendChild(v); return;
+  function pintarBarras(ul, filas, etiquetar, textoVacio) {
+    if (!filas || !filas.length) {
+      var v = document.createElement("li"); v.className = "vacio"; v.textContent = textoVacio || "Sin visitas todavía."; ul.appendChild(v); return;
     }
-    var max = paises[0][1];
-    paises.forEach(function (x) {
+    var max = filas[0][1];
+    filas.forEach(function (x) {
       var li = document.createElement("li");
-      var n = document.createElement("span"); n.className = "barras-paises__nombre"; n.textContent = pais(x[0]);
+      var n = document.createElement("span"); n.className = "barras-paises__nombre";
+      var etiqueta = etiquetar ? etiquetar(x[0]) : x[0];
+      n.textContent = etiqueta; n.title = etiqueta;
       var b = document.createElement("span"); b.className = "barras-paises__barra";
       var r = document.createElement("span"); r.style.width = Math.max(4, x[1] / max * 100) + "%"; b.appendChild(r);
       var c = document.createElement("span"); c.className = "barras-paises__n"; c.textContent = numero.format(x[1]);
       li.appendChild(n); li.appendChild(b); li.appendChild(c); ul.appendChild(li);
+    });
+  }
+
+  function pintarPaises(ul, paises) {
+    pintarBarras(ul, paises, pais, "Sin visitas todavía.");
+  }
+
+  function pintarSitio(sec, sitio) {
+    if (!sec || !sitio) return;
+    sec.hidden = false;
+    var q = function (sel) { return sec.querySelector(sel); };
+    q('[data-sitio-cifra="visitas"]').textContent = numero.format(sitio.ultimos_30.visitas);
+    q('[data-sitio-cifra="personas"]').textContent = numero.format(sitio.ultimos_30.personas);
+    q('[data-sitio-cifra="computadora"]').textContent = numero.format((sitio.dispositivos && sitio.dispositivos.computadora) || 0);
+    q('[data-sitio-cifra="celular"]').textContent = numero.format((sitio.dispositivos && sitio.dispositivos.celular) || 0);
+    pintarPaises(q("[data-sitio-paises]"), sitio.paises);
+    pintarBarras(q("[data-sitio-referentes]"), sitio.referentes, null, "Sin visitas todavía.");
+    pintarBarras(q("[data-sitio-paginas]"), sitio.paginas, null, "Sin visitas todavía.");
+    var ol = q("[data-sitio-recientes]");
+    var recientes = sitio.recientes || [];
+    if (!recientes.length) {
+      var v = document.createElement("li"); v.className = "vacio";
+      v.textContent = "Todavía no se registró ninguna carga de página."; ol.appendChild(v); return;
+    }
+    recientes.slice(0, 25).forEach(function (r) {
+      var li = document.createElement("li");
+      var cuando = document.createElement("time");
+      cuando.dateTime = new Date(r.creado * 1000).toISOString();
+      cuando.textContent = fechaHora.format(new Date(r.creado * 1000));
+      var que = document.createElement("span");
+      var partes = [pais(r.pais), r.dispositivo || "—", r.ruta || "/"];
+      if (r.referente) partes.push("desde " + r.referente);
+      que.textContent = partes.join(" · ");
+      li.appendChild(cuando); li.appendChild(que); ol.appendChild(li);
     });
   }
 

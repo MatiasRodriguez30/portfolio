@@ -93,6 +93,33 @@
             <ol class="actividad" data-actividad></ol>
           </div>
         </div>
+
+        <section class="bloque-sitio" data-sitio hidden aria-labelledby="t-sitio">
+          <h2 id="t-sitio" class="bloque-sitio__titulo">Visitas al sitio</h2>
+          <p class="seccion__nota">Cargas de página en los últimos 30 días, aunque no abran ningún proyecto.</p>
+
+          <dl class="cifras">
+            <div><dt>Visitas al sitio</dt><dd data-sitio-cifra="visitas">0</dd></div>
+            <div><dt>Personas distintas</dt><dd data-sitio-cifra="personas">0</dd></div>
+            <div><dt>Computadora</dt><dd data-sitio-cifra="computadora">0</dd></div>
+            <div><dt>Celular</dt><dd data-sitio-cifra="celular">0</dd></div>
+          </dl>
+
+          <div class="tablero">
+            <div class="tablero__lateral">
+              <h3>Países</h3>
+              <ul class="barras-paises" data-sitio-paises></ul>
+              <h3>De dónde llegan</h3>
+              <ul class="barras-paises" data-sitio-referentes></ul>
+              <h3>Páginas</h3>
+              <ul class="barras-paises" data-sitio-paginas></ul>
+            </div>
+            <div class="tablero__principal">
+              <h3>Últimas visitas</h3>
+              <ol class="actividad" data-sitio-recientes></ol>
+            </div>
+          </div>
+        </section>
       </template>
     </section>
 

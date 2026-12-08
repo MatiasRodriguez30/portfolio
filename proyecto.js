@@ -102,7 +102,10 @@
       if (!r.ok) throw new Error("No se pudo cargar el informe. Probá de nuevo en unos minutos.");
       return r.json();
     })
-    .then(mostrar)
+    .then(function (d) {
+      mostrar(d);
+      if (window.portfolioEvento) window.portfolioEvento(d.slug, "informe");
+    })
     .catch(function (e) {
       error(e instanceof TypeError ? "No hay conexión con el servidor. Probá de nuevo en unos minutos." : e.message);
     });

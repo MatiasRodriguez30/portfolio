@@ -31,24 +31,247 @@
 
   function ocupado(boton, si) { boton.disabled = si; }
 
-  function mostrarLogin() { $("login").hidden = false; $("panel").hidden = true; $("salir").hidden = true; }
+  var proyectos = [];    // [{slug, titulo, publicado, archivos}]
+  var vista = "visitas";
 
-  function mostrarPanel(proyectos) {
-    $("login").hidden = true; $("panel").hidden = false; $("salir").hidden = false;
-    var sel = $("proyecto");
-    sel.textContent = "";
-    proyectos.forEach(function (p) {
-      var o = document.createElement("option"); o.value = p.slug; o.textContent = p.titulo; sel.appendChild(o);
-    });
+  function mostrarLogin() {
+    $("login").hidden = false; $("nav-admin").hidden = true;
+    $("vista-visitas").hidden = true; $("vista-proyectos").hidden = true;
+  }
+
+  function mostrarPanel(lista) {
+    proyectos = lista;
+    $("login").hidden = true; $("nav-admin").hidden = false;
+    pintarListaProyectos();
     var pedido = new URLSearchParams(location.search).get("p");
-    if (pedido) sel.value = pedido;
-    cargar(sel.value);
+    var inicial = proyectos.some(function (p) { return p.slug === pedido; }) ? pedido : proyectos[0].slug;
+    cargar(inicial);
+    cargarVisitas();
+    irA(pedido || location.hash === "#proyectos" ? "proyectos" : "visitas", true);
+  }
+
+  // ── Navegación entre Visitas y Proyectos ─────────────────
+  function irA(nombre, sinHistorial) {
+    vista = nombre === "proyectos" ? "proyectos" : "visitas";
+    $("vista-visitas").hidden = vista !== "visitas";
+    $("vista-proyectos").hidden = vista !== "proyectos";
+    document.querySelectorAll("#nav-admin [data-vista]").forEach(function (a) {
+      if (a.getAttribute("data-vista") === vista) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    if (!sinHistorial) history.replaceState(null, "", location.pathname + location.search + "#" + vista);
+    document.title = (vista === "visitas" ? "Visitas" : "Proyectos") + " · Admin del portfolio";
+  }
+
+  document.querySelectorAll("#nav-admin [data-vista]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault(); aviso("");
+      var cambia = a.getAttribute("data-vista") !== vista;
+      irA(a.getAttribute("data-vista"));
+      if (cambia) window.scrollTo(0, 0);
+    });
+  });
+
+  // ── Lista de proyectos (columna del editor) ──────────────
+  function pintarListaProyectos() {
+    var ul = $("lista-proyectos"); ul.textContent = "";
+    proyectos.forEach(function (p) {
+      var li = document.createElement("li");
+      var b = document.createElement("button"); b.type = "button"; b.className = "item-proyecto";
+      if (datos && datos.slug === p.slug) b.setAttribute("aria-current", "true");
+      var n = document.createElement("span"); n.className = "item-proyecto__nombre"; n.textContent = p.titulo;
+      var e = document.createElement("span");
+      e.className = "marca-estado " + (p.publicado ? "marca-estado--publicado" : "marca-estado--borrador");
+      e.textContent = (p.publicado ? "Publicado" : "Borrador") + " · " + p.archivos + (p.archivos === 1 ? " archivo" : " archivos");
+      b.appendChild(n); b.appendChild(e);
+      b.addEventListener("click", function () {
+        if (datos && datos.slug === p.slug) return;
+        if (sucio && !confirm("Hay cambios sin guardar en " + datos.titulo + ". ¿Cambiar de proyecto igual?")) return;
+        cargar(p.slug);
+      });
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }
+
+  function actualizarEnLista(cambios) {
+    proyectos.forEach(function (p) { if (datos && p.slug === datos.slug) Object.keys(cambios).forEach(function (k) { p[k] = cambios[k]; }); });
+    pintarListaProyectos();
+  }
+
+  // ── Tablero de visitas ───────────────────────────────────
+  var visitas = null;
+  var filtro = null;     // slug o null = todos
+  var NOMBRES_TIPO = { informe: "abrió el informe", demo: "entró a la demo", codigo: "fue al código" };
+  var TIPOS = ["informe", "demo", "codigo"];
+  var numero = new Intl.NumberFormat("es-AR");
+  var nombrePais = (window.Intl && Intl.DisplayNames) ? new Intl.DisplayNames(["es"], { type: "region" }) : null;
+  var fechaCorta = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "short", timeZone: "UTC" });
+  var fechaHora = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Argentina/Mendoza" });
+
+  function pais(cc) {
+    if (!cc || cc === "?") return "País desconocido";
+    try { return nombrePais ? nombrePais.of(cc) : cc; } catch (e) { return cc; }
+  }
+
+  function cargarVisitas() {
+    var b = $("actualizar-visitas"); ocupado(b, true);
+    $("visitas-cuerpo").setAttribute("aria-busy", "true");
+    api("GET", "/api/admin/estadisticas").then(function (e) {
+      visitas = e;
+      $("visitas-hora").textContent = "Actualizado " + fechaHora.format(new Date());
+      pintarVisitas();
+    }).catch(function (er) {
+      var c = $("visitas-cuerpo"); c.textContent = "";
+      var p = document.createElement("p"); p.className = "aviso";
+      p.textContent = "No pude traer las visitas: " + er.message + " Probá con Actualizar.";
+      c.appendChild(p);
+    }).then(function () { ocupado(b, false); $("visitas-cuerpo").removeAttribute("aria-busy"); });
+  }
+
+  function pintarVisitas() {
+    var c = $("visitas-cuerpo"); c.textContent = "";
+    c.appendChild($("tpl-visitas").content.cloneNode(true));
+    var q = function (sel) { return c.querySelector(sel); };
+    var fuente = filtro ? visitas.proyectos[filtro] : visitas;
+    var personas = filtro ? fuente.personas_30 : visitas.personas_30;
+
+    TIPOS.forEach(function (t) { q('[data-cifra="' + t + '"]').textContent = numero.format(fuente.ultimos_30[t]); });
+    q('[data-cifra="personas"]').textContent = numero.format(personas);
+    q("[data-filtro-titulo]").textContent = filtro ? fuente.titulo : "Todos los proyectos";
+    var limpiar = q("[data-limpiar]"); limpiar.hidden = !filtro;
+    limpiar.addEventListener("click", function () { filtro = null; pintarVisitas(); $("actualizar-visitas").focus(); });
+
+    q("[data-grafico]").appendChild(grafico(fuente.por_dia));
+    pintarTabla(q("[data-tabla]"));
+    pintarPaises(q("[data-paises]"), fuente.paises);
+    pintarActividad(q("[data-actividad]"), filtro ? fuente.recientes.map(function (r) {
+      return Object.assign({ proyecto: filtro }, r);
+    }) : visitas.recientes);
+  }
+
+  function grafico(serie) {
+    var NS = "http://www.w3.org/2000/svg";
+    var ancho = 600, alto = 130, hueco = 3;
+    var max = Math.max(1, Math.max.apply(null, serie.map(function (d) { return d.informe + d.demo + d.codigo; })));
+    var barra = ancho / serie.length;
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + ancho + " " + alto);
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("class", "grafico__svg");
+    svg.setAttribute("role", "img");
+    var total = serie.reduce(function (s, d) { return s + d.informe + d.demo + d.codigo; }, 0);
+    svg.setAttribute("aria-label", total ? "Visitas por día en los últimos 30 días, máximo " + max + " en un día." : "Sin visitas en los últimos 30 días.");
+    var base = document.createElementNS(NS, "line");
+    base.setAttribute("x1", 0); base.setAttribute("x2", ancho); base.setAttribute("y1", alto); base.setAttribute("y2", alto);
+    base.setAttribute("class", "grafico__base"); svg.appendChild(base);
+    serie.forEach(function (d, i) {
+      var g = document.createElementNS(NS, "g");
+      var y = alto;
+      TIPOS.forEach(function (t) {
+        if (!d[t]) return;
+        var h = Math.max(2, d[t] / max * (alto - 4));
+        var r = document.createElementNS(NS, "rect");
+        r.setAttribute("x", i * barra + hueco / 2); r.setAttribute("width", barra - hueco);
+        r.setAttribute("y", y - h); r.setAttribute("height", h);
+        r.setAttribute("class", "barra-" + t);
+        g.appendChild(r); y -= h;
+      });
+      var fecha = fechaCorta.format(new Date(d.dia + "T12:00:00Z"));
+      var tt = document.createElementNS(NS, "title");
+      tt.textContent = fecha + ": " + d.informe + " informe, " + d.demo + " demo, " + d.codigo + " código";
+      var zona = document.createElementNS(NS, "rect");
+      zona.setAttribute("x", i * barra); zona.setAttribute("width", barra); zona.setAttribute("y", 0); zona.setAttribute("height", alto);
+      zona.setAttribute("class", "grafico__zona");
+      g.insertBefore(zona, g.firstChild); g.appendChild(tt);
+      svg.appendChild(g);
+    });
+    var cont = document.createElement("div");
+    var tope = document.createElement("p"); tope.className = "grafico__eje";
+    tope.textContent = total ? "Máximo: " + max + " en un día" : "Sin visitas en estos 30 días";
+    var eje = document.createElement("div"); eje.className = "grafico__eje grafico__fechas";
+    [0, 14, serie.length - 1].forEach(function (i) {
+      var s = document.createElement("span");
+      s.textContent = i === serie.length - 1 ? "hoy" : fechaCorta.format(new Date(serie[i].dia + "T12:00:00Z"));
+      eje.appendChild(s);
+    });
+    cont.appendChild(tope); cont.appendChild(svg); cont.appendChild(eje);
+    return cont;
+  }
+
+  function celda(fila, texto, clase, th) {
+    var c = document.createElement(th ? "th" : "td");
+    if (th) c.scope = "row";
+    if (clase) c.className = clase;
+    if (texto instanceof Node) c.appendChild(texto); else c.textContent = texto;
+    fila.appendChild(c);
+    return c;
+  }
+
+  function pintarTabla(tb) {
+    Object.keys(visitas.proyectos).forEach(function (slug) {
+      var p = visitas.proyectos[slug], tr = document.createElement("tr");
+      if (filtro === slug) tr.className = "elegida";
+      var b = document.createElement("button"); b.type = "button"; b.className = "enlace-tabla"; b.textContent = p.titulo;
+      b.setAttribute("aria-pressed", filtro === slug ? "true" : "false");
+      b.addEventListener("click", function () {
+        filtro = filtro === slug ? null : slug; pintarVisitas();
+        var nuevo = $("visitas-cuerpo").querySelector('[data-slug="' + slug + '"]');
+        if (nuevo) nuevo.focus();
+      });
+      b.setAttribute("data-slug", slug);
+      celda(tr, b, null, true);
+      TIPOS.forEach(function (t) {
+        var s = document.createElement("span");
+        s.textContent = numero.format(p.ultimos_30[t]);
+        var tot = document.createElement("small"); tot.textContent = " (" + numero.format(p.totales[t]) + ")";
+        var f = document.createDocumentFragment(); f.appendChild(s); f.appendChild(tot);
+        celda(tr, f, "num" + (p.ultimos_30[t] ? "" : " cero"));
+      });
+      celda(tr, numero.format(p.personas_30), "num" + (p.personas_30 ? "" : " cero"));
+      tb.appendChild(tr);
+    });
+  }
+
+  function pintarPaises(ul, paises) {
+    if (!paises.length) {
+      var v = document.createElement("li"); v.className = "vacio"; v.textContent = "Sin visitas todavía."; ul.appendChild(v); return;
+    }
+    var max = paises[0][1];
+    paises.forEach(function (x) {
+      var li = document.createElement("li");
+      var n = document.createElement("span"); n.className = "barras-paises__nombre"; n.textContent = pais(x[0]);
+      var b = document.createElement("span"); b.className = "barras-paises__barra";
+      var r = document.createElement("span"); r.style.width = Math.max(4, x[1] / max * 100) + "%"; b.appendChild(r);
+      var c = document.createElement("span"); c.className = "barras-paises__n"; c.textContent = numero.format(x[1]);
+      li.appendChild(n); li.appendChild(b); li.appendChild(c); ul.appendChild(li);
+    });
+  }
+
+  function pintarActividad(ol, recientes) {
+    if (!recientes.length) {
+      var v = document.createElement("li"); v.className = "vacio";
+      v.textContent = "Nadie abrió un informe ni entró a una demo todavía."; ol.appendChild(v); return;
+    }
+    recientes.slice(0, 15).forEach(function (r) {
+      var li = document.createElement("li");
+      var cuando = document.createElement("time");
+      cuando.dateTime = new Date(r.creado * 1000).toISOString();
+      cuando.textContent = fechaHora.format(new Date(r.creado * 1000));
+      var que = document.createElement("span");
+      var titulo = visitas.proyectos[r.proyecto] ? visitas.proyectos[r.proyecto].titulo : r.proyecto;
+      que.textContent = pais(r.pais) + " · " + r.dispositivo + " · " + (NOMBRES_TIPO[r.tipo] || r.tipo) + " de " + titulo;
+      li.appendChild(cuando); li.appendChild(que); ol.appendChild(li);
+    });
   }
 
   function cargar(slug) {
-    aviso("");
+    $("editor").setAttribute("aria-busy", "true");
     api("GET", "/api/admin/proyectos/" + slug).then(function (d) {
       datos = d; sucio = false;
+      pintarListaProyectos();
+      $("titulo-proyecto").textContent = d.titulo;
+      if (vista === "proyectos" || new URLSearchParams(location.search).get("p"))
+        history.replaceState(null, "", location.pathname + "?p=" + slug + "#proyectos");
       $("resumen").value = d.resumen;
       $("publicado").checked = d.publicado;
       $("ver").href = "/proyecto?p=" + slug;
@@ -57,7 +280,7 @@
         return { titulo: s.titulo, texto: s.texto, imagenes: s.imagenes.map(function (i) { return i.id; }) };
       });
       pintarSecciones(); pintarArchivos();
-    }).catch(function (e) { aviso(e.message); });
+    }).catch(function (e) { aviso(e.message); }).then(function () { $("editor").removeAttribute("aria-busy"); });
   }
 
   function marcar() { sucio = true; $("estado-guardado").textContent = "Hay cambios sin guardar."; }
@@ -78,6 +301,11 @@
   function pintarSecciones() {
     var cont = $("secciones"); cont.textContent = "";
     var imagenes = datos.imagenes;
+    if (!datos.secciones.length) {
+      var v = document.createElement("p"); v.className = "vacio";
+      v.textContent = "Este informe todavía no tiene secciones. Agregá una para contar el problema, la solución o el resultado.";
+      cont.appendChild(v);
+    }
     datos.secciones.forEach(function (s, i) {
       var fs = document.createElement("fieldset");
       var lg = document.createElement("legend"); lg.textContent = "Sección " + (i + 1); fs.appendChild(lg);
@@ -125,7 +353,7 @@
     var ul = $("archivos"); ul.textContent = "";
     var todos = datos.imagenes.concat(datos.documentos);
     if (!todos.length) {
-      var v = document.createElement("li"); v.style.display = "block";
+      var v = document.createElement("li"); v.className = "vacio";
       v.textContent = "Todavía no subiste nada para este proyecto."; ul.appendChild(v); return;
     }
     todos.forEach(function (a) {
@@ -165,6 +393,7 @@
     api("GET", "/api/admin/proyectos/" + datos.slug).then(function (d) {
       var ids = {}; d.imagenes.forEach(function (i) { ids[i.id] = true; });
       datos.imagenes = d.imagenes; datos.documentos = d.documentos;
+      actualizarEnLista({ archivos: d.imagenes.length + d.documentos.length });
       datos.secciones.forEach(function (s) { s.imagenes = s.imagenes.filter(function (x) { return ids[x]; }); });
       pintarSecciones(); pintarArchivos();
     }).catch(function (e) { aviso(e.message); });
@@ -191,11 +420,7 @@
     api("POST", "/api/admin/salir").then(mostrarLogin, mostrarLogin);
   });
 
-  $("proyecto").addEventListener("change", function (e) {
-    if (sucio && !confirm("Hay cambios sin guardar. ¿Cambiar de proyecto igual?")) { e.target.value = datos.slug; return; }
-    cargar(e.target.value);
-  });
-
+  $("actualizar-visitas").addEventListener("click", cargarVisitas);
   $("resumen").addEventListener("input", marcar);
   $("publicado").addEventListener("change", marcar);
   $("agregar").addEventListener("click", function () {
@@ -209,6 +434,7 @@
       resumen: $("resumen").value, publicado: $("publicado").checked, secciones: datos.secciones
     }).then(function () {
       sucio = false; $("estado-guardado").textContent = "Guardado.";
+      actualizarEnLista({ publicado: $("publicado").checked });
       aviso($("publicado").checked ? "Informe guardado y publicado." : "Informe guardado (sin publicar).", true);
     }).catch(function (er) { $("estado-guardado").textContent = "No se guardó."; aviso(er.message); })
       .then(function () { ocupado(e.target, false); });
@@ -241,7 +467,7 @@
   // Enlace de entrada del bot de Telegram: /admin#enlace=<token> (un solo uso).
   // Se borra de la barra de direcciones antes de usarlo, para que no quede en el historial.
   var enlace = (location.hash.match(/^#enlace=([A-Za-z0-9_-]{20,100})$/) || [])[1];
-  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  if (enlace) history.replaceState(null, "", location.pathname + location.search);
 
   function arrancar() {
     api("GET", "/api/admin/sesion").then(function (s) { mostrarPanel(s.proyectos); }, function () { mostrarLogin(); aviso(""); });

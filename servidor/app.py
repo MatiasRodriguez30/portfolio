@@ -100,6 +100,21 @@ CREATE TABLE IF NOT EXISTS sesiones (
   hash TEXT PRIMARY KEY,
   vence REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS eventos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  creado REAL NOT NULL,
+  dia TEXT NOT NULL,
+  proyecto TEXT NOT NULL,
+  tipo TEXT NOT NULL CHECK (tipo IN ('informe', 'demo', 'codigo')),
+  visitante TEXT NOT NULL,
+  pais TEXT,
+  dispositivo TEXT
+);
+CREATE INDEX IF NOT EXISTS eventos_proyecto ON eventos (proyecto, creado);
+CREATE TABLE IF NOT EXISTS ajustes (
+  clave TEXT PRIMARY KEY,
+  valor TEXT NOT NULL
+);
 """
 
 _lock_db = threading.Lock()
@@ -123,6 +138,107 @@ def iniciar() -> None:
         c.executescript(ESQUEMA)
         for slug in PROYECTOS:
             c.execute("INSERT OR IGNORE INTO proyectos (slug) VALUES (?)", (slug,))
+        # Sal secreta para anonimizar visitantes (se crea una vez y queda en la base).
+        c.execute("INSERT OR IGNORE INTO ajustes (clave, valor) VALUES ('sal', ?)", (secrets.token_hex(16),))
+
+
+# ─── Visitas por proyecto ─────────────────────────────────────────────────────
+# Se guarda solo: proyecto, tipo (informe visto, clic a la demo o al código),
+# día, país (de Cloudflare), celular/computadora y un hash del visitante que
+# cambia cada día. Nada de IPs, cookies ni user agents completos.
+
+TIPOS_EVENTO = ("informe", "demo", "codigo")
+BOTS = ("bot", "crawler", "spider", "slurp", "facebookexternalhit", "preview", "headless",
+        "lighthouse", "curl", "wget", "python-requests", "httpx", "go-http", "monitor")
+REPETIDO_MINUTOS = 30
+
+
+def _dia_argentina() -> str:
+    return time.strftime("%Y-%m-%d", time.gmtime(time.time() - 3 * 3600))
+
+
+def _visitante(c: sqlite3.Connection, dia: str, ip: str, ua: str) -> str:
+    sal = c.execute("SELECT valor FROM ajustes WHERE clave = 'sal'").fetchone()["valor"]
+    return hashlib.sha256(f"{dia}|{ip}|{ua}|{sal}".encode()).hexdigest()[:32]
+
+
+def _dispositivo(ua: str) -> str:
+    ua = ua.lower()
+    return "celular" if any(x in ua for x in ("mobile", "android", "iphone", "ipad")) else "computadora"
+
+
+def registrar_evento(ip: str, ua: str, pais: str | None, proyecto: str, tipo: str) -> bool:
+    """Guarda el evento; devuelve False si se ignoró (bot, inválido o repetido)."""
+    if proyecto not in PROYECTOS or tipo not in TIPOS_EVENTO:
+        return False
+    if not ua or any(b in ua.lower() for b in BOTS):
+        return False
+    pais = (pais or "").upper()[:2] or None
+    if pais in ("XX", "T1"):  # desconocido / Tor
+        pais = None
+    dia = _dia_argentina()
+    ahora = time.time()
+    with conexion() as c:
+        visitante = _visitante(c, dia, ip, ua)
+        repetido = c.execute(
+            "SELECT 1 FROM eventos WHERE visitante = ? AND proyecto = ? AND tipo = ? AND creado > ?",
+            (visitante, proyecto, tipo, ahora - REPETIDO_MINUTOS * 60)).fetchone()
+        if repetido:
+            return False
+        c.execute("INSERT INTO eventos (creado, dia, proyecto, tipo, visitante, pais, dispositivo)"
+                  " VALUES (?, ?, ?, ?, ?, ?, ?)",
+                  (ahora, dia, proyecto, tipo, visitante, pais, _dispositivo(ua)))
+    return True
+
+
+def _contar_paises(filas) -> list:
+    paises: dict[str, int] = {}
+    for f in filas:
+        clave = f["pais"] or "?"
+        paises[clave] = paises.get(clave, 0) + 1
+    return sorted(paises.items(), key=lambda x: -x[1])[:10]
+
+
+def estadisticas_proyectos() -> dict:
+    hoy = time.time()
+    desde_7, desde_30 = hoy - 7 * 86400, hoy - 30 * 86400
+    with conexion() as c:
+        filas = c.execute("SELECT * FROM eventos ORDER BY creado DESC").fetchall()
+    recientes_30 = [f for f in filas if f["creado"] >= desde_30]
+    dias = [time.strftime("%Y-%m-%d", time.gmtime(hoy - 3 * 3600 - i * 86400)) for i in range(29, -1, -1)]
+
+    def serie(eventos) -> list:
+        por_dia = {d: {"dia": d, "informe": 0, "demo": 0, "codigo": 0} for d in dias}
+        for f in eventos:
+            if f["dia"] in por_dia:
+                por_dia[f["dia"]][f["tipo"]] += 1
+        return [por_dia[d] for d in dias]
+    salida = {
+        "ultimos_30": {t: sum(1 for f in recientes_30 if f["tipo"] == t) for t in TIPOS_EVENTO},
+        "personas_30": len({(f["visitante"], f["dia"]) for f in recientes_30}),
+        "por_dia": serie(recientes_30),
+        "paises": _contar_paises(recientes_30),
+        "recientes": [{"creado": f["creado"], "proyecto": f["proyecto"], "tipo": f["tipo"], "pais": f["pais"],
+                       "dispositivo": f["dispositivo"]} for f in filas[:25]],
+        "proyectos": {},
+    }
+    for slug, titulo in PROYECTOS.items():
+        propias = [f for f in filas if f["proyecto"] == slug]
+        def contar(tipo, desde=0):
+            return sum(1 for f in propias if f["tipo"] == tipo and f["creado"] >= desde)
+        salida["proyectos"][slug] = {
+            "titulo": titulo,
+            "totales": {t: contar(t) for t in TIPOS_EVENTO},
+            "ultimos_7": {t: contar(t, desde_7) for t in TIPOS_EVENTO},
+            "ultimos_30": {t: contar(t, desde_30) for t in TIPOS_EVENTO},
+            "personas": len({(f["visitante"], f["dia"]) for f in propias}),
+            "personas_30": len({(f["visitante"], f["dia"]) for f in propias if f["creado"] >= desde_30}),
+            "por_dia": serie([f for f in propias if f["creado"] >= desde_30]),
+            "paises": _contar_paises(propias),
+            "recientes": [{"creado": f["creado"], "tipo": f["tipo"], "pais": f["pais"],
+                           "dispositivo": f["dispositivo"]} for f in propias[:15]],
+        }
+    return salida
 
 
 # ─── Login por Telegram ───────────────────────────────────────────────────────
@@ -355,6 +471,21 @@ def ver(slug: str):
     return d
 
 
+@app.post("/api/evento", status_code=204)
+async def evento(request: Request):
+    """Lo manda el portfolio con sendBeacon (texto plano, sin preflight). Siempre 204."""
+    cuerpo = await request.body()
+    if len(cuerpo) <= 1024:
+        try:
+            datos = json.loads(cuerpo or b"{}")
+            ip = request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "")
+            registrar_evento(ip, request.headers.get("user-agent", ""), request.headers.get("cf-ipcountry"),
+                             str(datos.get("p", "")), str(datos.get("t", "")))
+        except (ValueError, AttributeError):
+            pass
+    return Response(status_code=204)
+
+
 @app.get("/archivos/{ruta}")
 def archivo(ruta: str):
     if "/" in ruta or "\\" in ruta or ruta.startswith("."):
@@ -439,7 +570,16 @@ def crear_enlace(request: Request):
 
 @app.get("/api/admin/sesion", dependencies=[Depends(sesion)])
 def ver_sesion():
-    return {"ok": True, "proyectos": [{"slug": s, "titulo": t} for s, t in PROYECTOS.items()]}
+    with conexion() as c:
+        pubs = {r["slug"]: bool(r["publicado"]) for r in c.execute("SELECT slug, publicado FROM proyectos")}
+        archivos = {r["proyecto"]: r["n"] for r in c.execute("SELECT proyecto, COUNT(*) AS n FROM archivos GROUP BY proyecto")}
+    return {"ok": True, "proyectos": [{"slug": s, "titulo": t, "publicado": pubs.get(s, False), "archivos": archivos.get(s, 0)}
+                                      for s, t in PROYECTOS.items()]}
+
+
+@app.get("/api/admin/estadisticas", dependencies=[Depends(sesion)])
+def ver_estadisticas():
+    return estadisticas_proyectos()
 
 
 @app.get("/api/admin/proyectos/{slug}", dependencies=[Depends(sesion)])

@@ -8,20 +8,25 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="cuerpo-admin">
   <header class="barra">
     <div class="envoltura barra__fila">
       <a class="marca" href="/">matidevs<span aria-hidden="true">.site</span></a>
-      <nav aria-label="Admin"><ul class="menu"><li><button id="salir" type="button" hidden>Salir</button></li></ul></nav>
+      <nav aria-label="Admin" id="nav-admin" hidden>
+        <ul class="menu">
+          <li><a href="#visitas" data-vista="visitas">Visitas</a></li>
+          <li><a href="#proyectos" data-vista="proyectos">Proyectos</a></li>
+          <li><button id="salir" type="button">Salir</button></li>
+        </ul>
+      </nav>
     </div>
   </header>
 
   <main class="admin envoltura">
-    <h1>Admin del portfolio</h1>
     <div id="mensaje" role="status" aria-live="polite"></div>
 
-    <section id="login" hidden aria-labelledby="t-login">
-      <h2 id="t-login">Entrar</h2>
+    <section id="login" class="login" hidden aria-labelledby="t-login">
+      <h1 id="t-login">Admin del portfolio</h1>
       <p>Más rápido: en el bot de Telegram, Portfolio → <strong>Entrar al admin</strong> te da un enlace directo.</p>
       <p>O te mando un código de 6 dígitos al bot. Vence en 10 minutos.</p>
       <div class="fila"><button id="pedir" type="button" class="principal">Mandarme el código</button></div>
@@ -32,40 +37,115 @@
       </form>
     </section>
 
-    <section id="panel" hidden>
-      <label for="proyecto">Proyecto</label>
-      <select id="proyecto"></select>
+    <!-- ── Visitas ─────────────────────────────────────────── -->
+    <section id="vista-visitas" class="vista" hidden aria-labelledby="t-visitas">
+      <div class="vista__cabeza">
+        <div>
+          <h1 id="t-visitas">Visitas</h1>
+          <p class="seccion__nota">Últimos 30 días. Anónimo: sin IPs ni cookies, sin bots conocidos.</p>
+        </div>
+        <div class="vista__acciones">
+          <span id="visitas-hora" class="seccion__nota"></span>
+          <button id="actualizar-visitas" type="button">Actualizar</button>
+        </div>
+      </div>
 
-      <fieldset>
-        <legend>Informe</legend>
-        <label class="check"><input id="publicado" type="checkbox"> Publicado (se ve en el portfolio)</label>
-        <label for="resumen">Resumen</label>
-        <textarea id="resumen" maxlength="5000" placeholder="De qué se trata, para quién es, qué resolviste."></textarea>
-        <p class="aviso-demo">El aviso de <strong>Demo</strong> se agrega solo en el informe publicado.</p>
-      </fieldset>
+      <div id="visitas-cuerpo" aria-busy="true">
+        <p class="seccion__nota">Cargando visitas…</p>
+      </div>
 
-      <h2>Secciones</h2>
-      <p class="seccion__nota">Separá párrafos con una línea en blanco. Las fotos se eligen de las que subas abajo.</p>
-      <div id="secciones"></div>
-      <div class="fila"><button id="agregar" type="button">Agregar sección</button></div>
+      <template id="tpl-visitas">
+        <dl class="cifras">
+          <div><dt>Abrieron un informe</dt><dd data-cifra="informe">0</dd></div>
+          <div><dt>Entraron a una demo</dt><dd data-cifra="demo">0</dd></div>
+          <div><dt>Fueron al código</dt><dd data-cifra="codigo">0</dd></div>
+          <div><dt>Personas distintas</dt><dd data-cifra="personas">0</dd></div>
+        </dl>
 
-      <h2>Imágenes y documentos</h2>
-      <fieldset>
-        <legend>Subir</legend>
-        <label for="archivo">Archivos (JPG, PNG, WebP, GIF hasta 10 MB · PDF, DOCX, XLSX, PPTX, MD, TXT hasta 25 MB)</label>
-        <input id="archivo" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.docx,.xlsx,.pptx,.md,.txt">
-        <label for="desc-nueva">Descripción (opcional, se aplica a todos)</label>
-        <input id="desc-nueva" type="text" maxlength="300">
-        <div class="fila"><button id="subir" type="button" class="principal">Subir</button></div>
-        <p class="seccion__nota">Las imágenes se guardan como WebP sin metadatos (se borra la ubicación GPS).</p>
-      </fieldset>
-      <ul id="archivos" class="archivos"></ul>
+        <div class="filtro">
+          <span class="filtro__titulo" data-filtro-titulo>Todos los proyectos</span>
+          <button type="button" data-limpiar hidden>Ver todos</button>
+        </div>
 
-      <div class="barra-guardar">
-        <div class="fila">
-          <button id="guardar" type="button" class="principal">Guardar informe</button>
-          <a id="ver" class="boton" href="#" target="_blank" rel="noopener">Ver informe</a>
-          <span id="estado-guardado" class="seccion__nota"></span>
+        <figure class="grafico">
+          <figcaption class="seccion__nota">Por día, de más viejo a hoy.
+            <span class="leyenda"><i class="ley-informe"></i>Informe <i class="ley-demo"></i>Demo <i class="ley-codigo"></i>Código</span>
+          </figcaption>
+          <div data-grafico></div>
+        </figure>
+
+        <div class="tablero">
+          <div class="tablero__principal">
+            <h2>Por proyecto</h2>
+            <div class="tabla-scroll"><table class="tabla-visitas">
+              <thead><tr>
+                <th scope="col">Proyecto</th><th scope="col" class="num">Informe</th><th scope="col" class="num">Demo</th>
+                <th scope="col" class="num">Código</th><th scope="col" class="num">Personas</th>
+              </tr></thead>
+              <tbody data-tabla></tbody>
+            </table></div>
+            <p class="seccion__nota">Tocá un proyecto para filtrar. Entre paréntesis, el total histórico.</p>
+          </div>
+          <div class="tablero__lateral">
+            <h2>Países</h2>
+            <ul class="barras-paises" data-paises></ul>
+            <h2>Actividad reciente</h2>
+            <ol class="actividad" data-actividad></ol>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <!-- ── Proyectos ───────────────────────────────────────── -->
+    <section id="vista-proyectos" class="vista" hidden aria-labelledby="t-proyectos">
+      <h1 id="t-proyectos" class="visualmente-oculto">Proyectos</h1>
+      <div class="editor">
+        <nav class="editor__lista" aria-label="Proyectos">
+          <ul id="lista-proyectos"></ul>
+        </nav>
+
+        <div class="editor__cuerpo" id="editor" aria-busy="true">
+          <div class="editor__cabeza">
+            <h2 id="titulo-proyecto">Proyecto</h2>
+            <a id="ver" class="boton" href="#" target="_blank" rel="noopener">Ver informe ↗</a>
+          </div>
+
+          <section class="bloque" aria-labelledby="t-informe">
+            <h3 id="t-informe">Informe</h3>
+            <label class="check"><input id="publicado" type="checkbox"> Publicado (se ve en el portfolio)</label>
+            <label for="resumen">Resumen</label>
+            <textarea id="resumen" maxlength="5000" placeholder="De qué se trata, para quién es, qué resolviste."></textarea>
+            <p class="aviso-demo">El aviso de <strong>Demo</strong> se agrega solo en el informe publicado.</p>
+          </section>
+
+          <section class="bloque" aria-labelledby="t-secciones">
+            <div class="bloque__cabeza">
+              <h3 id="t-secciones">Secciones</h3>
+              <button id="agregar" type="button">Agregar sección</button>
+            </div>
+            <p class="seccion__nota">Separá párrafos con una línea en blanco. Las fotos se eligen de las que subas en Archivos.</p>
+            <div id="secciones"></div>
+          </section>
+
+          <section class="bloque" aria-labelledby="t-archivos">
+            <h3 id="t-archivos">Archivos</h3>
+            <div class="subir">
+              <label for="archivo">Imágenes (JPG, PNG, WebP, GIF hasta 10 MB) o documentos (PDF, DOCX, XLSX, PPTX, MD, TXT hasta 25 MB)</label>
+              <input id="archivo" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.docx,.xlsx,.pptx,.md,.txt">
+              <label for="desc-nueva">Descripción (opcional, se aplica a todos)</label>
+              <input id="desc-nueva" type="text" maxlength="300">
+              <div class="fila"><button id="subir" type="button">Subir</button>
+                <span class="seccion__nota">Las imágenes se guardan como WebP sin metadatos (sin ubicación GPS).</span></div>
+            </div>
+            <ul id="archivos" class="archivos"></ul>
+          </section>
+
+          <div class="barra-guardar">
+            <div class="fila">
+              <button id="guardar" type="button" class="principal">Guardar informe</button>
+              <span id="estado-guardado" class="seccion__nota"></span>
+            </div>
+          </div>
         </div>
       </div>
     </section>

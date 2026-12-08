@@ -1,4 +1,5 @@
 import importlib
+import json
 import io
 import sys
 from pathlib import Path
@@ -160,3 +161,47 @@ def test_enlace_vencido(cliente, monkeypatch):
     reloj = cliente.app_mod.time.time() + 6 * 60
     monkeypatch.setattr(cliente.app_mod.time, "time", lambda: reloj)
     assert cliente.post("/api/admin/entrar", json={"enlace": token}, headers=ORIGEN).status_code == 401
+
+
+NAVEGADOR = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36"
+CELULAR = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148 Safari/604.1"
+
+
+def _evento(c, p, t, ua=NAVEGADOR, ip="181.1.1.1", pais="US"):
+    return c.post("/api/evento", content=json.dumps({"p": p, "t": t}),
+                  headers={"Content-Type": "text/plain", "User-Agent": ua,
+                           "CF-Connecting-IP": ip, "CF-IPCountry": pais})
+
+
+def test_eventos_por_proyecto(cliente):
+    assert _evento(cliente, "pala", "informe").status_code == 204
+    _evento(cliente, "pala", "informe")                      # repetido: no cuenta
+    _evento(cliente, "pala", "demo")
+    _evento(cliente, "pala", "demo", ua=CELULAR, ip="190.2.2.2", pais="AR")
+    _evento(cliente, "seguridad", "codigo")
+    _evento(cliente, "pala", "demo", ua="Googlebot/2.1")    # bot: no cuenta
+    _evento(cliente, "nada", "demo")                         # proyecto inexistente
+    _evento(cliente, "pala", "borrar")                       # tipo inválido
+    assert cliente.post("/api/evento", content=b"no es json", headers={"User-Agent": NAVEGADOR}).status_code == 204
+
+    assert cliente.get("/api/admin/estadisticas").status_code == 401
+    _entrar(cliente)
+    todo = cliente.get("/api/admin/estadisticas").json()
+    assert todo["ultimos_30"] == {"informe": 1, "demo": 2, "codigo": 1}
+    assert todo["personas_30"] == 2
+    assert len(todo["por_dia"]) == 30 and todo["por_dia"][-1]["demo"] == 2
+    assert todo["recientes"][0]["proyecto"] in ("pala", "seguridad")
+    e = todo["proyectos"]
+    assert e["pala"]["totales"] == {"informe": 1, "demo": 2, "codigo": 0}
+    assert e["pala"]["ultimos_7"]["demo"] == 2
+    assert e["pala"]["personas"] == 2
+    assert dict(e["pala"]["paises"]) == {"US": 2, "AR": 1}
+    assert len(e["pala"]["por_dia"]) == 30 and e["pala"]["personas_30"] >= 1
+    s = cliente.get("/api/admin/sesion").json()["proyectos"]
+    assert s[0] == {"slug": "pala", "titulo": "P.A.L.A.", "publicado": False, "archivos": 0}
+    assert {r["dispositivo"] for r in e["pala"]["recientes"]} == {"celular", "computadora"}
+    assert e["seguridad"]["totales"]["codigo"] == 1
+    assert e["startmed"]["totales"] == {"informe": 0, "demo": 0, "codigo": 0}
+    # No se guardan IPs ni user agents.
+    crudo = (Path(cliente.app_mod.DB)).read_bytes()
+    assert b"181.1.1.1" not in crudo and b"iPhone" not in crudo

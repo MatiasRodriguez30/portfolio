@@ -58,7 +58,7 @@ PROYECTOS = {
     "seguridad": "Subsistema de Seguridad",
     "quepuedocursar": "Qué Puedo Cursar",
     "takana-pos": "POS Takana",
-    "agenda-hu": "Agenda prequirúrgica",
+    "startmed": "StartMed",
 }
 
 DOCUMENTOS = {  # extensión -> tipo MIME

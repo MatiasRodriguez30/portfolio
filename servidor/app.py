@@ -40,6 +40,10 @@ URL_PUBLICA = os.environ.get("URL_PUBLICA", "https://portfolioapi.matidevs.site"
 ORIGENES = [o.strip() for o in os.environ.get(
     "ORIGENES", "https://www.matidevs.site,https://matidevs.site").split(",") if o.strip()]
 COOKIE_SEGURA = os.environ.get("COOKIE_SEGURA", "1") == "1"
+# Clave compartida con el bot de Telegram (Qué Puedo Cursar) para pedir enlaces de entrada.
+CLAVE_INTERNA = os.environ.get("CLAVE_INTERNA", "")
+URL_ADMIN = os.environ.get("URL_ADMIN", "https://www.matidevs.site/admin")
+ENLACE_MINUTOS = 5
 
 SESION_HORAS = 12
 CODIGO_MINUTOS = 10
@@ -160,6 +164,32 @@ class _Codigos:
 
 
 codigos = _Codigos()
+
+
+class _Enlaces:
+    """Enlaces de entrada de un solo uso que genera el bot (en memoria)."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.vigentes: dict[str, float] = {}
+
+    def nuevo(self) -> str:
+        token = secrets.token_urlsafe(32)
+        ahora = time.time()
+        with self.lock:
+            self.vigentes = {h: v for h, v in self.vigentes.items() if v > ahora}
+            if len(self.vigentes) >= 5:  # no acumular enlaces sin usar
+                self.vigentes.pop(min(self.vigentes, key=self.vigentes.get))
+            self.vigentes[_sha(token)] = ahora + ENLACE_MINUTOS * 60
+        return token
+
+    def validar(self, token: str) -> bool:
+        with self.lock:
+            vence = self.vigentes.pop(_sha(token.strip()), 0)  # un solo uso
+        return vence > time.time()
+
+
+enlaces = _Enlaces()
 
 
 def _sha(texto: str) -> str:
@@ -361,8 +391,12 @@ def pedir_codigo(request: Request):
 
 
 @app.post("/api/admin/entrar", dependencies=[Depends(mismo_origen)])
-def entrar(response: Response, codigo: str = Body(..., embed=True)):
-    if not codigos.validar(codigo):
+def entrar(response: Response, cuerpo: dict = Body(...)):
+    codigo, enlace = str(cuerpo.get("codigo") or ""), str(cuerpo.get("enlace") or "")
+    if enlace:
+        if not enlaces.validar(enlace):
+            raise HTTPException(401, "El enlace ya se usó o venció. Pedí otro en Telegram.")
+    elif not codigos.validar(codigo):
         raise HTTPException(401, "Código incorrecto o vencido.")
     token = secrets.token_urlsafe(32)
     vence = time.time() + SESION_HORAS * 3600
@@ -385,6 +419,20 @@ def salir(request: Request, response: Response):
         with conexion() as c:
             c.execute("DELETE FROM sesiones WHERE hash = ?", (_sha(token),))
     response.delete_cookie("pf_sesion", path="/", secure=COOKIE_SEGURA, httponly=True, samesite="strict")
+
+
+# Interno (solo el bot, desde el mismo servidor)
+
+@app.post("/api/interno/enlace")
+def crear_enlace(request: Request):
+    """El bot de Telegram pide un enlace de entrada al admin. No se publica por el
+    túnel: se rechaza todo lo que trae cabeceras de Cloudflare y se exige la clave."""
+    if request.headers.get("cf-connecting-ip") or request.headers.get("cf-ray"):
+        raise HTTPException(404)
+    clave = request.headers.get("x-clave-interna", "")
+    if not CLAVE_INTERNA or not hmac.compare_digest(clave, CLAVE_INTERNA):
+        raise HTTPException(403, "Clave interna incorrecta.")
+    return {"url": f"{URL_ADMIN}#enlace={enlaces.nuevo()}", "vence_minutos": ENLACE_MINUTOS}
 
 
 # Admin

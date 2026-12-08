@@ -238,5 +238,21 @@
 
   window.addEventListener("beforeunload", function (e) { if (sucio) { e.preventDefault(); e.returnValue = ""; } });
 
-  api("GET", "/api/admin/sesion").then(function (s) { mostrarPanel(s.proyectos); }, function () { mostrarLogin(); aviso(""); });
+  // Enlace de entrada del bot de Telegram: /admin#enlace=<token> (un solo uso).
+  // Se borra de la barra de direcciones antes de usarlo, para que no quede en el historial.
+  var enlace = (location.hash.match(/^#enlace=([A-Za-z0-9_-]{20,100})$/) || [])[1];
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+
+  function arrancar() {
+    api("GET", "/api/admin/sesion").then(function (s) { mostrarPanel(s.proyectos); }, function () { mostrarLogin(); aviso(""); });
+  }
+
+  if (enlace) {
+    api("POST", "/api/admin/entrar", { enlace: enlace })
+      .then(function () { return api("GET", "/api/admin/sesion"); })
+      .then(function (s) { mostrarPanel(s.proyectos); aviso("Entraste con el enlace de Telegram.", true); })
+      .catch(function (e) { mostrarLogin(); aviso(e.message); });
+  } else {
+    arrancar();
+  }
 })();

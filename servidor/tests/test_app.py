@@ -128,3 +128,35 @@ def test_rechaza_archivos_falsos(cliente):
     assert img_falsa.status_code == 415
     assert cliente.post("/api/admin/proyectos/nada/archivos", headers=ORIGEN,
                         files={"archivo": ("x.txt", b"hola", "text/plain")}).status_code == 404
+
+
+def test_enlace_de_entrada_del_bot(cliente, monkeypatch):
+    monkeypatch.setattr(cliente.app_mod, "CLAVE_INTERNA", "secreta")
+    # Sin clave, con clave mala o pasando por Cloudflare: no.
+    assert cliente.post("/api/interno/enlace").status_code == 403
+    assert cliente.post("/api/interno/enlace", headers={"X-Clave-Interna": "mala"}).status_code == 403
+    assert cliente.post("/api/interno/enlace", headers={"X-Clave-Interna": "secreta",
+                                                        "CF-Connecting-IP": "1.2.3.4"}).status_code == 404
+    r = cliente.post("/api/interno/enlace", headers={"X-Clave-Interna": "secreta"})
+    assert r.status_code == 200
+    url = r.json()["url"]
+    assert url.startswith("https://www.matidevs.site/admin#enlace=")
+    token = url.split("#enlace=")[1]
+    assert cliente.post("/api/admin/entrar", json={"enlace": "otro"}, headers=ORIGEN).status_code == 401
+    assert cliente.post("/api/admin/entrar", json={"enlace": token}, headers=ORIGEN).status_code == 200
+    assert cliente.get("/api/admin/sesion").status_code == 200
+    cliente.cookies.clear()
+    # Un solo uso.
+    assert cliente.post("/api/admin/entrar", json={"enlace": token}, headers=ORIGEN).status_code == 401
+
+
+def test_enlace_deshabilitado_sin_clave(cliente):
+    assert cliente.post("/api/interno/enlace", headers={"X-Clave-Interna": ""}).status_code == 403
+
+
+def test_enlace_vencido(cliente, monkeypatch):
+    monkeypatch.setattr(cliente.app_mod, "CLAVE_INTERNA", "secreta")
+    token = cliente.post("/api/interno/enlace", headers={"X-Clave-Interna": "secreta"}).json()["url"].split("=", 1)[1]
+    reloj = cliente.app_mod.time.time() + 6 * 60
+    monkeypatch.setattr(cliente.app_mod.time, "time", lambda: reloj)
+    assert cliente.post("/api/admin/entrar", json={"enlace": token}, headers=ORIGEN).status_code == 401

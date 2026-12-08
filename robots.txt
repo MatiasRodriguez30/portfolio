@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://matidevs.site/sitemap.xml
+Sitemap: https://www.matidevs.site/sitemap.xml

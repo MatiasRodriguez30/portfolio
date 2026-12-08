@@ -282,3 +282,14 @@ h2 {
 /* Redes en el pie */
 .pie__redes { display: flex; gap: 1rem; list-style: none; margin: 0; padding: 0; }
 .pie__redes a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Aviso de demo en cada proyecto y nota legal */
+.aviso-demo {
+  margin: 0 0 1rem; font-family: var(--mono); font-size: 0.78rem;
+  color: var(--tinta-2); letter-spacing: 0.01em;
+}
+.aviso-demo strong { color: var(--senal); text-transform: uppercase; letter-spacing: 0.06em; }
+.aviso-legal {
+  margin: 2rem 0 0; max-width: 46rem; font-size: 0.88rem; line-height: 1.55;
+  color: var(--tinta-2); border-top: 1px solid var(--linea); padding-top: 1rem;
+}

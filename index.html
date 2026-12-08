@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matías Rodríguez — Desarrollador backend</title>
+  <meta name="description" content="Matías Rodríguez, desarrollador backend en Mendoza. Java, Spring Boot, FastAPI y sistemas que corren en producción en un servidor propio.">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151412" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://matidevs.site/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://matidevs.site/">
+  <meta property="og:title" content="Matías Rodríguez — Desarrollador backend">
+  <meta property="og:description" content="APIs, seguridad y sistemas que usan personas reales. Mendoza, Argentina.">
+  <meta property="og:locale" content="es_AR">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="saltar" href="#proyectos">Ir a los proyectos</a>
+
+  <header class="barra">
+    <div class="envoltura barra__fila">
+      <a class="marca" href="/" aria-label="matidevs, inicio">matidevs<span aria-hidden="true">.site</span></a>
+      <nav aria-label="Secciones">
+        <ul class="menu">
+          <li><a href="#proyectos">Proyectos</a></li>
+          <li><a href="#sobre-mi">Sobre mí</a></li>
+          <li><a href="#contacto">Contacto</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="portada envoltura" aria-labelledby="titulo">
+      <p class="etiqueta">Desarrollador backend · Mendoza, Argentina</p>
+      <h1 id="titulo">Matías<br>Rodríguez</h1>
+      <p class="bajada">
+        Hago APIs, servicios de identidad y sistemas de gestión que usan personas de verdad:
+        estudiantes, un comercio y un hospital universitario. Estudio Ingeniería en Sistemas
+        en la UTN&nbsp;FRM y me gusta llevar las cosas desde el relevamiento hasta que corren
+        en producción.
+      </p>
+      <ul class="acciones" aria-label="Enlaces">
+        <li><a class="boton boton--lleno" href="#proyectos">Ver proyectos</a></li>
+        <li><a class="boton" href="https://github.com/MatiasRodriguez30" rel="me">GitHub</a></li>
+        <li><a class="boton" href="https://www.linkedin.com/in/matias-rodriguez-156363229" rel="me">LinkedIn</a></li>
+      </ul>
+
+      <dl class="ficha">
+        <div><dt>Foco</dt><dd>Backend, APIs REST, seguridad</dd></div>
+        <div><dt>Stack principal</dt><dd>Java · Spring Boot · FastAPI · PostgreSQL</dd></div>
+        <div><dt>Estudios</dt><dd>Ing. en Sistemas — UTN FRM, 4.º año</dd></div>
+        <div><dt>Estado</dt><dd><span class="punto" aria-hidden="true"></span>Abierto a oportunidades</dd></div>
+      </dl>
+    </section>
+
+    <section id="proyectos" class="seccion envoltura" aria-labelledby="t-proyectos">
+      <header class="seccion__cabecera">
+        <span class="seccion__numero" aria-hidden="true">01</span>
+        <h2 id="t-proyectos">Proyectos</h2>
+        <p class="seccion__nota">Los que están en uso, con su código.</p>
+      </header>
+
+      <ol class="proyectos">
+        <li class="proyecto">
+          <div class="proyecto__meta">
+            <span class="proyecto__indice" aria-hidden="true">01</span>
+            <p class="proyecto__tipo">Plataforma laboral</p>
+            <ul class="stack" aria-label="Tecnologías">
+              <li>Java 21</li><li>Spring Boot</li><li>JWT</li><li>PostgreSQL</li><li>Next.js</li>
+            </ul>
+          </div>
+          <div class="proyecto__cuerpo">
+            <h3>P.A.L.A.</h3>
+            <p class="proyecto__sub">Plataforma de Acceso Laboral para Alumnos</p>
+            <p>
+              Conecta estudiantes y graduados con ofertas laborales. Tiene tres roles,
+              seguimiento de postulaciones, notificaciones por mail y adaptación del CV a cada
+              oferta con IA generativa.
+            </p>
+            <ul class="enlaces">
+              <li><a href="https://sistema-p-a-l-afront.vercel.app">Ver demo</a></li>
+              <li><a href="https://github.com/MatiasRodriguez30/P.A.L.ABackEnd">Backend</a></li>
+              <li><a href="https://github.com/MatiasRodriguez30/SistemaP.A.L.Afront">Frontend</a></li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="proyecto">
+          <div class="proyecto__meta">
+            <span class="proyecto__indice" aria-hidden="true">02</span>
+            <p class="proyecto__tipo">Identidad y accesos</p>
+            <ul class="stack" aria-label="Tecnologías">
+              <li>Java 17</li><li>Spring Security</li><li>BCrypt</li><li>JWT</li><li>Swagger</li>
+            </ul>
+          </div>
+          <div class="proyecto__cuerpo">
+            <h3>Subsistema de Seguridad</h3>
+            <p class="proyecto__sub">Servicio central de registro y login</p>
+            <p>
+              Otros sistemas le delegan el registro, la verificación de correo, el inicio de
+              sesión y la recuperación de contraseña. Cada sistema cliente tiene su propia clave,
+              y las contraseñas se guardan con BCrypt.
+            </p>
+            <ul class="enlaces">
+              <li><a href="https://subsistema-seguridad-pala-front.vercel.app">Panel admin</a></li>
+              <li><a href="https://github.com/MatiasRodriguez30/SubsistemaSeguridadPALA">Backend</a></li>
+              <li><a href="https://github.com/MatiasRodriguez30/SubsistemaSeguridadPALAFront">Frontend</a></li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="proyecto">
+          <div class="proyecto__meta">
+            <span class="proyecto__indice" aria-hidden="true">03</span>
+            <p class="proyecto__tipo">Planificador universitario</p>
+            <ul class="stack" aria-label="Tecnologías">
+              <li>FastAPI</li><li>WebSocket</li><li>SQLAlchemy</li><li>React 19</li><li>PWA</li>
+            </ul>
+          </div>
+          <div class="proyecto__cuerpo">
+            <h3>Qué Puedo Cursar</h3>
+            <p class="proyecto__sub">Correlatividades, finales y agenda en tiempo real</p>
+            <p>
+              Muestra qué materias se pueden cursar ya, ordenadas por cuánto desbloquean, y
+              predice el camino cuatrimestre a cuatrimestre. La agenda se sincroniza por
+              WebSocket, funciona sin conexión y manda por mail un recordatorio con la agenda
+              del día siguiente.
+            </p>
+            <ul class="enlaces">
+              <li><a href="https://app.matidevs.site">Abrir la app</a></li>
+              <li><a href="https://github.com/MatiasRodriguez30/QuePuedoCursarBack">Backend</a></li>
+              <li><a href="https://github.com/MatiasRodriguez30/QuePuedoCursarFront">Frontend</a></li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="proyecto">
+          <div class="proyecto__meta">
+            <span class="proyecto__indice" aria-hidden="true">04</span>
+            <p class="proyecto__tipo">Punto de venta</p>
+            <ul class="stack" aria-label="Tecnologías">
+              <li>FastAPI</li><li>ONNX Runtime</li><li>React</li><li>Capacitor</li><li>Android</li>
+            </ul>
+          </div>
+          <div class="proyecto__cuerpo">
+            <h3>POS Takana</h3>
+            <p class="proyecto__sub">Caja, stock y etiquetas para un pet shop</p>
+            <p>
+              Terminal de venta web y app Android que escanea códigos de barras con la cámara.
+              Busca productos por significado con embeddings que corren en el propio servidor,
+              genera etiquetas en PDF y da de alta a los usuarios desde un bot de Telegram.
+            </p>
+            <ul class="enlaces">
+              <li><a href="https://github.com/MatiasRodriguez30/PosTakanaOficial">Frontend y app</a></li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="proyecto">
+          <div class="proyecto__meta">
+            <span class="proyecto__indice" aria-hidden="true">05</span>
+            <p class="proyecto__tipo">Salud</p>
+            <ul class="stack" aria-label="Tecnologías">
+              <li>JavaScript</li><li>Gestión hospitalaria</li>
+            </ul>
+          </div>
+          <div class="proyecto__cuerpo">
+            <h3>Agenda prequirúrgica</h3>
+            <p class="proyecto__sub">Hospital Universitario, UNCuyo</p>
+            <p>
+              Parte del sistema de gestión de cirugías: agenda de quirófano, autorizaciones,
+              pedidos de materiales y evaluación preanestésica.
+            </p>
+            <ul class="enlaces">
+              <li><a href="https://agenda-prequirurgica-hu.vercel.app">Ver demo</a></li>
+              <li><a href="https://github.com/MatiasRodriguez30/AgendaPrequirurgicaHU">Repositorio</a></li>
+            </ul>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="seccion envoltura" aria-labelledby="t-infra">
+      <header class="seccion__cabecera">
+        <span class="seccion__numero" aria-hidden="true">02</span>
+        <h2 id="t-infra">Dónde corre todo</h2>
+        <p class="seccion__nota">Un servidor en casa, sin puertos abiertos.</p>
+      </header>
+      <div class="infra">
+        <p>
+          Los backends de estos proyectos corren en un servidor propio con Docker Compose.
+          Se publican a internet por un túnel de Cloudflare, se despliegan solos cuando entra
+          un cambio a <code>main</code> y avisan por Telegram si algo se cae. Los frontends
+          están en Vercel y cada PR pasa por lint, tests, build y búsqueda de secretos.
+        </p>
+        <ul class="lista-infra">
+          <li><span>Contenedores</span> Docker Compose</li>
+          <li><span>Exposición</span> Cloudflare Tunnel</li>
+          <li><span>Despliegue</span> Auto-deploy desde <code>main</code></li>
+          <li><span>CI</span> GitHub Actions + gitleaks</li>
+          <li><span>Avisos</span> Bot de Telegram</li>
+          <li><span>Correo</span> Resend</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="sobre-mi" class="seccion envoltura" aria-labelledby="t-sobre">
+      <header class="seccion__cabecera">
+        <span class="seccion__numero" aria-hidden="true">03</span>
+        <h2 id="t-sobre">Sobre mí</h2>
+      </header>
+      <div class="sobre">
+        <div class="sobre__texto">
+          <p>
+            Me formé como desarrollador backend con Java y Spring, y fui sumando Python, React y
+            el lado de la infraestructura a medida que mis proyectos lo pedían. Me interesa que
+            el software sea seguro y fácil de mantener: modelar bien los datos, testear y
+            automatizar el despliegue.
+          </p>
+          <p>
+            Fui ayudante de cátedra y tutor en la UTN, así que explicar lo técnico con palabras
+            simples es algo que hago seguido. Ahora estoy profundizando en testing, CI/CD y
+            seguridad.
+          </p>
+        </div>
+        <div class="sobre__columnas">
+          <div>
+            <h3>Formación</h3>
+            <ul class="lista">
+              <li>Ingeniería en Sistemas de Información — UTN FRM</li>
+              <li>Desarrollo de Software para Gestión Hospitalaria — Hospital Universitario UNCuyo (120&nbsp;h)</li>
+              <li>Ayudante de cátedra: Algoritmos y Estructuras de Datos, Análisis de Sistemas</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Herramientas</h3>
+            <ul class="stack stack--grande" aria-label="Tecnologías">
+              <li>Java</li><li>Spring Boot</li><li>Spring Security</li><li>JPA/Hibernate</li>
+              <li>Python</li><li>FastAPI</li><li>PostgreSQL</li><li>Docker</li>
+              <li>React</li><li>Next.js</li><li>TypeScript</li><li>Cypress</li>
+              <li>GitHub Actions</li><li>UML</li><li>Scrum</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contacto" class="seccion seccion--contacto envoltura" aria-labelledby="t-contacto">
+      <header class="seccion__cabecera">
+        <span class="seccion__numero" aria-hidden="true">04</span>
+        <h2 id="t-contacto">Contacto</h2>
+      </header>
+      <p class="contacto__frase">¿Tenés un proyecto o una búsqueda? Escribime.</p>
+      <ul class="contacto">
+        <li><span>Mail</span><a href="mailto:l390585@gmail.com">l390585@gmail.com</a></li>
+        <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/matias-rodriguez-156363229" rel="me">matias-rodriguez-156363229</a></li>
+        <li><span>GitHub</span><a href="https://github.com/MatiasRodriguez30" rel="me">MatiasRodriguez30</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="pie envoltura">
+    <p>Matías Rodríguez · Mendoza, Argentina</p>
+    <p>matidevs.site</p>
+  </footer>
+</body>
+</html>

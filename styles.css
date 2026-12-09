@@ -121,6 +121,7 @@ h1 {
   font-weight: 600; text-decoration: none;
 }
 .boton:hover { background: var(--tinta); color: var(--papel); }
+.boton__nota { margin-left: 0.5rem; font-family: var(--mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.06em; opacity: 0.75; }
 .boton--lleno { background: var(--senal); border-color: var(--senal); color: var(--senal-tinta); }
 .boton--lleno:hover { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
 
@@ -395,6 +396,7 @@ h2 {
 .cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 1.5rem; border-block: 1.5px solid var(--linea-fuerte); }
 .cifras > div { padding: 0.9rem 1rem 1rem; border-left: 1px solid var(--linea); }
 .cifras > div:first-child { border-left: 0; padding-left: 0; }
+.cifras--cinco { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .cifras dt { font-size: 0.85rem; color: var(--tinta-2); }
 .cifras dd { margin: 0.2rem 0 0; font-family: var(--mono); font-size: clamp(1.6rem, 4vw, 2.3rem); font-variant-numeric: tabular-nums; line-height: 1.1; }
 
@@ -483,7 +485,7 @@ h2 {
 }
 @media (max-width: 600px) {
   .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cifras > div:nth-child(3) { border-left: 0; padding-left: 0; }
+  .cifras > div:nth-child(2n+1) { border-left: 0; padding-left: 0; }
   .cifras > div:nth-child(n+3) { border-top: 1px solid var(--linea); }
   .actividad li { grid-template-columns: 1fr; gap: 0.1rem; }
   .leyenda i:first-child { margin-left: 0; }

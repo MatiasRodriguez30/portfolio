@@ -14,6 +14,15 @@
     } catch (e) { /* si no se puede contar, no pasa nada */ }
   };
 
+  // Descargas del CV: se cuentan como visita a la ruta /cv.pdf.
+  document.addEventListener("click", function (e) {
+    if (!activo || !(e.target.closest && e.target.closest("a[data-cv]"))) return;
+    try {
+      navigator.sendBeacon("https://portfolioapi.matidevs.site/api/visita",
+        new Blob([JSON.stringify({ ruta: "/cv.pdf", ref: document.referrer || "" })], { type: "text/plain" }));
+    } catch (err) { /* si no se puede contar, no pasa nada */ }
+  });
+
   // Clics en los enlaces de cada proyecto de la portada.
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest(".proyecto[data-slug] .enlaces a");

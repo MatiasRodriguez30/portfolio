@@ -163,6 +163,7 @@ PROPIOS = ("matidevs.site", "www.matidevs.site")
 BOTS = ("bot", "crawler", "spider", "slurp", "facebookexternalhit", "preview", "headless",
         "lighthouse", "curl", "wget", "python-requests", "httpx", "go-http", "monitor")
 REPETIDO_MINUTOS = 30
+RUTA_CV = "/cv.pdf"  # eventos.js la manda al hacer clic en "Descargar CV"
 
 
 def _limpiar_ruta(ruta: str) -> str:
@@ -302,6 +303,11 @@ def estadisticas_proyectos() -> dict:
             "totales": {
                 "visitas": len(visitas_filas),
                 "personas": len({(f["visitante"], f["dia"]) for f in visitas_filas}),
+            },
+            "cv": {
+                "hoy": sum(1 for f in visitas_hoy if f["ruta"] == RUTA_CV),
+                "ultimos_30": sum(1 for f in visitas_30 if f["ruta"] == RUTA_CV),
+                "totales": sum(1 for f in visitas_filas if f["ruta"] == RUTA_CV),
             },
             "dispositivos": {
                 "computadora": sum(1 for f in visitas_30 if f["dispositivo"] == "computadora"),

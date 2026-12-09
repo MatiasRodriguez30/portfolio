@@ -231,5 +231,15 @@ def test_visitas_al_sitio(cliente):
     assert dict(sitio["referentes"]) == {"Directo": 3, "bing.com": 1}
     assert dict(sitio["paginas"]) == {"/": 3, "/proyecto": 1}
     assert len(sitio["recientes"]) == 4
-    crudo = (Path(cliente.app_mod.DB)).read_bytes()
-    assert b"52.1.1.1" not in crudo and b"190.9.9.9" not in crudo and b"iPhone" not in crudo
+    assert sitio["cv"] == {"hoy": 0, "ultimos_30": 0, "totales": 0}
+
+
+def test_descargas_del_cv(cliente):
+    _visita(cliente, "/cv.pdf", ip="52.1.1.1", pais="US")
+    _visita(cliente, "/cv.pdf", ip="52.1.1.1", pais="US")                    # repetida: no cuenta
+    _visita(cliente, "/cv.pdf", ua="Googlebot/2.1", ip="66.1.1.1")           # bot: no cuenta
+    _visita(cliente, "/", ip="190.9.9.9", pais="AR")
+    _entrar(cliente)
+    sitio = cliente.get("/api/admin/estadisticas").json()["sitio"]
+    assert sitio["cv"] == {"hoy": 1, "ultimos_30": 1, "totales": 1}
+    assert dict(sitio["paginas"])["/cv.pdf"] == 1

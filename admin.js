@@ -262,6 +262,7 @@
     q('[data-sitio-cifra="personas"]').textContent = numero.format(sitio.ultimos_30.personas);
     q('[data-sitio-cifra="computadora"]').textContent = numero.format((sitio.dispositivos && sitio.dispositivos.computadora) || 0);
     q('[data-sitio-cifra="celular"]').textContent = numero.format((sitio.dispositivos && sitio.dispositivos.celular) || 0);
+    q('[data-sitio-cifra="cv"]').textContent = numero.format((sitio.cv && sitio.cv.ultimos_30) || 0);
     pintarPaises(q("[data-sitio-paises]"), sitio.paises);
     pintarBarras(q("[data-sitio-referentes]"), sitio.referentes, null, "Sin visitas todavía.");
     pintarBarras(q("[data-sitio-paginas]"), sitio.paginas, null, "Sin visitas todavía.");

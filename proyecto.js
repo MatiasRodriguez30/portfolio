@@ -25,6 +25,8 @@
   var indiceActual = 0;
   var ultimoDisparador = null;
   var visor = null;
+  var cerrandoTimer = null;
+  var sinAnimacion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function crearVisor() {
     if (visor) return visor;
@@ -44,51 +46,97 @@
     var caja = el("div", { clase: "visor__caja" }, [barra, escena, pie]);
     var dlg = el("dialog", { clase: "visor", "aria-label": "Imagen ampliada" }, [caja]);
 
-    cerrar.addEventListener("click", function () { dlg.close(); });
+    cerrar.addEventListener("click", function () { cerrarVisor(); });
     prev.addEventListener("click", function () { moverVisor(-1); });
     sig.addEventListener("click", function () { moverVisor(1); });
-    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) cerrarVisor(); });
+    dlg.addEventListener("cancel", function (e) {
+      if (sinAnimacion && sinAnimacion.matches) return;
+      e.preventDefault();
+      cerrarVisor();
+    });
     dlg.addEventListener("keydown", function (e) {
       if (galeria.length < 2) return;
       if (e.key === "ArrowLeft") { e.preventDefault(); moverVisor(-1); }
       else if (e.key === "ArrowRight") { e.preventDefault(); moverVisor(1); }
     });
     dlg.addEventListener("close", function () {
+      dlg.classList.remove("visor--abierto");
       if (ultimoDisparador && document.contains(ultimoDisparador)) ultimoDisparador.focus();
     });
+
+    // Swipe táctil izquierda/derecha para pasar capturas en celular
+    var toqueX = 0, toqueY = 0;
+    escena.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) return;
+      toqueX = e.touches[0].clientX;
+      toqueY = e.touches[0].clientY;
+    }, { passive: true });
+    escena.addEventListener("touchend", function (e) {
+      if (galeria.length < 2 || !e.changedTouches.length) return;
+      var dx = e.changedTouches[0].clientX - toqueX;
+      var dy = e.changedTouches[0].clientY - toqueY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        moverVisor(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
 
     document.body.appendChild(dlg);
     visor = { dlg: dlg, img: img, pie: pie, contador: contador, original: original, prev: prev, sig: sig };
     return visor;
   }
 
-  function pintarVisor() {
+  function pintarVisor(animar) {
     var v = crearVisor();
     var item = galeria[indiceActual];
     if (!item) return;
-    v.img.src = item.url;
-    v.img.alt = item.descripcion || "Captura ampliada";
-    v.pie.textContent = item.descripcion || "";
-    v.pie.hidden = !item.descripcion;
-    v.original.href = item.url;
-    v.contador.textContent = (indiceActual + 1) + " / " + galeria.length;
-    var varias = galeria.length > 1;
-    v.prev.hidden = !varias;
-    v.sig.hidden = !varias;
+    var aplicar = function () {
+      v.img.src = item.url;
+      v.img.alt = item.descripcion || "Captura ampliada";
+      v.pie.textContent = item.descripcion || "";
+      v.pie.hidden = !item.descripcion;
+      v.original.href = item.url;
+      v.contador.textContent = (indiceActual + 1) + " / " + galeria.length;
+      var varias = galeria.length > 1;
+      v.prev.hidden = !varias;
+      v.sig.hidden = !varias;
+      requestAnimationFrame(function () { v.img.classList.remove("visor__img--cambiando"); });
+    };
+    if (animar && !(sinAnimacion && sinAnimacion.matches)) {
+      v.img.classList.add("visor__img--cambiando");
+      setTimeout(aplicar, 110);
+    } else {
+      v.img.classList.remove("visor__img--cambiando");
+      aplicar();
+    }
   }
 
   function moverVisor(delta) {
     if (!galeria.length) return;
     indiceActual = (indiceActual + delta + galeria.length) % galeria.length;
-    pintarVisor();
+    pintarVisor(true);
   }
 
   function abrirVisor(idx, disparador) {
+    if (cerrandoTimer) { clearTimeout(cerrandoTimer); cerrandoTimer = null; }
     indiceActual = idx;
     ultimoDisparador = disparador || null;
-    pintarVisor();
+    pintarVisor(false);
     var v = crearVisor();
     if (!v.dlg.open) v.dlg.showModal();
+    requestAnimationFrame(function () { v.dlg.classList.add("visor--abierto"); });
+  }
+
+  function cerrarVisor() {
+    var v = crearVisor();
+    if (!v.dlg.open) return;
+    if (sinAnimacion && sinAnimacion.matches) { v.dlg.close(); return; }
+    v.dlg.classList.remove("visor--abierto");
+    if (cerrandoTimer) clearTimeout(cerrandoTimer);
+    cerrandoTimer = setTimeout(function () {
+      cerrandoTimer = null;
+      if (v.dlg.open) v.dlg.close();
+    }, 220);
   }
 
   function fotos(lista) {

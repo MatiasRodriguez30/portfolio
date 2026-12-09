@@ -21,11 +21,88 @@
       .filter(Boolean).map(function (t) { return el("p", { texto: t }); });
   }
 
+  var galeria = [];
+  var indiceActual = 0;
+  var ultimoDisparador = null;
+  var visor = null;
+
+  function crearVisor() {
+    if (visor) return visor;
+    var contador = el("span", { clase: "visor__contador" });
+    var original = el("a", { clase: "visor__enlace", target: "_blank", rel: "noopener", texto: "Original ↗" });
+    var cerrar = el("button", { clase: "visor__btn", type: "button", texto: "Cerrar" });
+    var prev = el("button", { clase: "visor__nav visor__nav--prev", type: "button", "aria-label": "Imagen anterior", texto: "←" });
+    var sig = el("button", { clase: "visor__nav visor__nav--sig", type: "button", "aria-label": "Imagen siguiente", texto: "→" });
+    var img = el("img", { clase: "visor__img", alt: "" });
+    var pie = el("p", { clase: "visor__pie" });
+
+    var barra = el("div", { clase: "visor__barra" }, [
+      contador,
+      el("div", { clase: "visor__acciones" }, [original, cerrar])
+    ]);
+    var escena = el("div", { clase: "visor__escena" }, [prev, img, sig]);
+    var caja = el("div", { clase: "visor__caja" }, [barra, escena, pie]);
+    var dlg = el("dialog", { clase: "visor", "aria-label": "Imagen ampliada" }, [caja]);
+
+    cerrar.addEventListener("click", function () { dlg.close(); });
+    prev.addEventListener("click", function () { moverVisor(-1); });
+    sig.addEventListener("click", function () { moverVisor(1); });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("keydown", function (e) {
+      if (galeria.length < 2) return;
+      if (e.key === "ArrowLeft") { e.preventDefault(); moverVisor(-1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); moverVisor(1); }
+    });
+    dlg.addEventListener("close", function () {
+      if (ultimoDisparador && document.contains(ultimoDisparador)) ultimoDisparador.focus();
+    });
+
+    document.body.appendChild(dlg);
+    visor = { dlg: dlg, img: img, pie: pie, contador: contador, original: original, prev: prev, sig: sig };
+    return visor;
+  }
+
+  function pintarVisor() {
+    var v = crearVisor();
+    var item = galeria[indiceActual];
+    if (!item) return;
+    v.img.src = item.url;
+    v.img.alt = item.descripcion || "Captura ampliada";
+    v.pie.textContent = item.descripcion || "";
+    v.pie.hidden = !item.descripcion;
+    v.original.href = item.url;
+    v.contador.textContent = (indiceActual + 1) + " / " + galeria.length;
+    var varias = galeria.length > 1;
+    v.prev.hidden = !varias;
+    v.sig.hidden = !varias;
+  }
+
+  function moverVisor(delta) {
+    if (!galeria.length) return;
+    indiceActual = (indiceActual + delta + galeria.length) % galeria.length;
+    pintarVisor();
+  }
+
+  function abrirVisor(idx, disparador) {
+    indiceActual = idx;
+    ultimoDisparador = disparador || null;
+    pintarVisor();
+    var v = crearVisor();
+    if (!v.dlg.open) v.dlg.showModal();
+  }
+
   function fotos(lista) {
     if (!lista.length) return null;
     return el("div", { clase: "informe__fotos" }, lista.map(function (f) {
+      var idx = galeria.push(f) - 1;
       var img = el("img", { src: f.url, alt: f.descripcion || "", loading: "lazy", width: f.ancho, height: f.alto });
-      return el("figure", {}, [img, f.descripcion ? el("figcaption", { texto: f.descripcion }) : null]);
+      var btn = el("button", {
+        clase: "informe__foto-btn",
+        type: "button",
+        "aria-label": f.descripcion ? "Ampliar: " + f.descripcion : "Ampliar imagen"
+      }, [img]);
+      btn.addEventListener("click", function () { abrirVisor(idx, btn); });
+      return el("figure", {}, [btn, f.descripcion ? el("figcaption", { texto: f.descripcion }) : null]);
     }));
   }
 
@@ -35,6 +112,7 @@
   }
 
   function mostrar(d) {
+    galeria = [];
     document.title = d.titulo + " — Informe · Matías Rodríguez";
     var volver = main.querySelector(".informe__volver");
     main.textContent = "";

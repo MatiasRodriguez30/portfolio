@@ -318,8 +318,63 @@ h2 {
 .informe__seccion p { max-width: 44rem; margin: 0 0 1rem; white-space: pre-line; }
 .informe__fotos { display: grid; gap: 1.25rem; margin: 1.5rem 0 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
 .informe__fotos figure { margin: 0; }
+.informe__foto-btn {
+  display: block; width: 100%; padding: 0; margin: 0; border: 0; background: transparent;
+  cursor: zoom-in; text-align: left;
+}
+.informe__foto-btn:hover img { border-color: var(--senal); }
+.informe__foto-btn:focus-visible { outline: 2px solid var(--senal); outline-offset: 3px; }
 .informe__fotos img { display: block; width: 100%; height: auto; border: 1px solid var(--linea); background: var(--papel-2); }
 .informe__fotos figcaption { margin-top: 0.4rem; font-size: 0.88rem; color: var(--tinta-2); }
+
+/* Visor de imágenes a pantalla completa */
+.visor {
+  max-width: none; max-height: none; width: 100%; height: 100%;
+  margin: 0; padding: 0; border: 0; background: transparent; color: var(--tinta);
+}
+.visor[open] { display: grid; place-items: center; }
+.visor::backdrop { background: rgba(12, 11, 10, 0.88); }
+.visor__caja {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 0.75rem;
+  width: min(96%, 1440px); max-height: 96dvh; padding: 1rem;
+  background: var(--papel); border: 1.5px solid var(--linea-fuerte);
+}
+.visor__barra { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.visor__contador { font-family: var(--mono); font-size: 0.85rem; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.visor__acciones { display: flex; align-items: center; gap: 0.5rem; }
+.visor__enlace, .visor__btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 0.85rem;
+  font-family: var(--mono); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--tinta); background: transparent; border: 1.5px solid var(--linea-fuerte);
+  text-decoration: none; cursor: pointer;
+}
+.visor__enlace:hover, .visor__btn:hover { background: var(--tinta); color: var(--papel); }
+.visor__escena {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center; gap: 0.5rem; min-height: 0;
+}
+.visor__img {
+  display: block; margin: 0 auto; max-width: 100%; max-height: calc(96dvh - 9.5rem);
+  width: auto; height: auto; object-fit: contain;
+  border: 1px solid var(--linea); background: var(--papel-2);
+}
+.visor__nav {
+  min-width: 44px; min-height: 44px; padding: 0 0.65rem;
+  font-family: var(--mono); font-size: 1.1rem; line-height: 1;
+  color: var(--tinta); background: var(--papel); border: 1.5px solid var(--linea-fuerte); cursor: pointer;
+}
+.visor__nav:hover { background: var(--tinta); color: var(--papel); }
+.visor__nav[hidden] { display: none; }
+.visor__pie { margin: 0; font-size: 0.92rem; color: var(--tinta-2); text-align: center; }
+
+@media (max-width: 640px) {
+  .visor__caja { width: 100%; max-height: 100dvh; padding: 0.75rem; border-inline: 0; }
+  .visor__escena { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+  .visor__img { grid-column: 1 / -1; grid-row: 1; max-height: calc(100dvh - 12.5rem); }
+  .visor__nav--prev { grid-column: 1; grid-row: 2; justify-self: start; }
+  .visor__nav--sig { grid-column: 2; grid-row: 2; justify-self: end; }
+}
 .documentos { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea); max-width: 44rem; }
 .documentos li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--linea); }
 .documentos span { font-family: var(--mono); font-size: 0.8rem; color: var(--tinta-2); white-space: nowrap; }
@@ -327,7 +382,7 @@ h2 {
 .solo-impresion { display: none; }
 
 @media print {
-  .barra, .pie, .informe__volver, .informe__acciones, .saltar { display: none !important; }
+  .barra, .pie, .informe__volver, .informe__acciones, .saltar, .visor { display: none !important; }
   body { background: #fff; color: #000; font-size: 11pt; }
   .informe { padding: 0; }
   .informe h1 { font-size: 30pt; }

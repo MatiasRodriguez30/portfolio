@@ -21,6 +21,10 @@ def cliente(tmp_path, monkeypatch):
     app = importlib.reload(importlib.import_module("app"))
     enviados = []
     monkeypatch.setattr(app, "telegram", enviados.append)
+
+    def sin_red(*_, **__):
+        raise OSError("las pruebas no salen a internet")
+    monkeypatch.setattr(app.urllib.request, "urlopen", sin_red)
     with TestClient(app.app, base_url="https://portfolioapi.test") as c:
         c.app_mod, c.enviados = app, enviados
         yield c
@@ -243,3 +247,122 @@ def test_descargas_del_cv(cliente):
     sitio = cliente.get("/api/admin/estadisticas").json()["sitio"]
     assert sitio["cv"] == {"hoy": 1, "ultimos_30": 1, "totales": 1}
     assert dict(sitio["paginas"])["/cv.pdf"] == 1
+
+
+# ─── Estadísticas ampliadas ──────────────────────────────────────────────────
+
+def _uso(c, que, datos, ua=NAVEGADOR, ip="181.1.1.1"):
+    return c.post(f"/api/uso/{que}", content=json.dumps(datos), headers={"Content-Type": "text/plain", "User-Agent": ua, "CF-Connecting-IP": ip})
+
+
+def _pagina(cli, v, ruta="/", ua=NAVEGADOR, ip="181.1.1.1", pais="AR", **mas):
+    return cli.post("/api/visita", content=json.dumps({"ruta": ruta, "ref": "", "v": v, **mas}),
+                  headers={"Content-Type": "text/plain", "User-Agent": ua, "CF-Connecting-IP": ip, "CF-IPCountry": pais})
+
+
+def _analitica(c, **q):
+    r = c.get("/api/admin/analitica", params=q)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_la_base_vieja_se_actualiza_sin_perder_nada(tmp_path, monkeypatch):
+    import sqlite3
+    import time as t
+    base = sqlite3.connect(tmp_path / "portfolio.db")
+    base.execute("CREATE TABLE visitas (id INTEGER PRIMARY KEY AUTOINCREMENT, creado REAL NOT NULL, dia TEXT NOT NULL, ruta TEXT NOT NULL, referente TEXT, visitante TEXT NOT NULL, pais TEXT, dispositivo TEXT)")
+    dia = t.strftime("%Y-%m-%d", t.gmtime(t.time() - 3 * 3600))
+    base.execute("INSERT INTO visitas (creado, dia, ruta, referente, visitante, pais, dispositivo) VALUES (?, ?, '/', 'bing.com', 'abc', 'AR', 'celular')", (t.time() - 60, dia))
+    base.commit()
+    base.close()
+    monkeypatch.setenv("DATOS_DIR", str(tmp_path))
+    monkeypatch.setenv("COOKIE_SEGURA", "0")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    app = importlib.reload(importlib.import_module("app"))
+    enviados = []
+    monkeypatch.setattr(app, "telegram", enviados.append)
+    for _ in range(2):  # arrancar dos veces tampoco rompe nada
+        with TestClient(app.app, base_url="https://portfolioapi.test") as c:
+            c.enviados = enviados
+            app.codigos.pedidos.clear()
+            _entrar(c)
+            a = _analitica(c, dias=7)
+            assert a["resumen"]["visitas"]["ahora"] == 1 and a["resumen"]["segundos"]["ahora"] is None
+            assert a["origenes"] == [{"nombre": "bing.com", "visitas": 1, "personas": 1, "tipo": "buscador"}]
+
+
+def test_tiempo_avance_y_secciones(cliente):
+    _pagina(cliente, "vista0001", w=1440, l="es-AR", c="cv-linkedin")
+    _uso(cliente, "pulso", {"v": "vista0001", "s": 20, "a": 30, "q": ["portada"]})
+    _uso(cliente, "pulso", {"v": "vista0001", "s": 65, "a": 80, "q": ["proyectos", "<script>", 7]})
+    _uso(cliente, "pulso", {"v": "vista0001", "s": 40, "a": 10})                       # llegó tarde: no achica nada
+    _uso(cliente, "pulso", {"v": "vista0001", "s": 9999, "a": 100}, ip="200.5.5.5")    # otra persona no puede tocarla
+    for malo in ({"v": "vista0001"}, {"v": "x"}, {"v": "vista0001", "s": "hola"}, {}, [1]):
+        assert _uso(cliente, "pulso", malo).status_code == 204
+    _entrar(cliente)
+    a = _analitica(cliente)
+    assert a["paginas"] == [{"ruta": "/", "visitas": 1, "personas": 1, "segundos": 65, "avance": 80}]
+    assert {s["nombre"] for s in a["secciones"]} == {"portada", "proyectos"}
+    assert (a["navegador"][0]["nombre"], a["sistema"][0]["nombre"], a["pantalla"][0]["nombre"], a["idioma"][0]["nombre"]) == ("Chrome", "Windows", "grande", "es")
+    assert a["campanas"][0]["nombre"] == "cv-linkedin" and a["en_vivo"] == {"personas": 1, "paginas": ["/"]}
+    assert sum(map(sum, a["horas"])) == 1 and len(a["serie"]) == 30 == len(a["serie_antes"])
+
+    _pagina(cliente, "vista0002")                                                      # recargó: misma visita, el tiempo se suma
+    _uso(cliente, "pulso", {"v": "vista0002", "s": 10, "a": 5})
+    a = _analitica(cliente)
+    assert a["resumen"]["visitas"]["ahora"] == 1 and a["paginas"][0]["segundos"] == 75 and a["paginas"][0]["avance"] == 80
+
+
+def test_embudo_acciones_y_recorridos(cliente):
+    _pagina(cliente, "persona01a")
+    _pagina(cliente, "persona01b", "/proyectos/pala")
+    _evento(cliente, "pala", "informe", pais="AR")
+    _uso(cliente, "accion", {"t": "video", "p": "pala", "r": "/proyectos/pala"})
+    _uso(cliente, "accion", {"t": "video", "p": "pala", "r": "/proyectos/pala"})       # repetida: no cuenta
+    _uso(cliente, "accion", {"t": "contacto", "d": "linkedin", "r": "/?x=1"})
+    _uso(cliente, "accion", {"t": "borrar-todo"})                                      # no existe
+    _uso(cliente, "accion", {"t": "video", "p": "inventado"}, ua="Googlebot/2.1")      # bot
+    _pagina(cliente, "persona02a", ua=CELULAR, ip="190.2.2.2", pais="UY")
+    _pagina(cliente, "persona02b", "/cv.pdf", ua=CELULAR, ip="190.2.2.2", pais="UY")
+    assert cliente.get("/api/admin/analitica").status_code == 401
+    assert cliente.get("/api/admin/visitas.csv").status_code == 401 and cliente.get("/api/admin/en-vivo").status_code == 401
+    _entrar(cliente)
+    a = _analitica(cliente)
+    assert [e["personas"] for e in a["embudo"]] == [2, 1, 1, 2]
+    r = {k: v["ahora"] for k, v in a["resumen"].items()}
+    assert (r["visitas"], r["personas"], r["videos"], r["contactos"], r["cv"], r["proyectos"]) == (3, 2, 1, 1, 1, 1)
+    assert next(p for p in a["proyectos"] if p["slug"] == "pala")["ahora"] == {"informe": 1, "demo": 0, "codigo": 0, "video": 1, "video_fin": 0, "captura": 0}
+    assert a["contactos"] == [{"nombre": "linkedin", "visitas": 1, "personas": 1}]
+    uno = next(x for x in a["recorridos"] if x["dispositivo"] == "computadora")
+    assert [p["tipo"] for p in uno["pasos"]] == ["pagina", "pagina", "video", "contacto"] and uno["lugar"] == "AR"
+    celular = _analitica(cliente, dispositivo="celular")
+    assert celular["resumen"]["visitas"]["ahora"] == 1 and celular["resumen"]["cv"]["ahora"] == 1 and celular["embudo"][1]["personas"] == 0
+    pala = _analitica(cliente, proyecto="pala")
+    assert pala["resumen"]["personas"]["ahora"] == 1 and pala["resumen"]["contactos"]["ahora"] == 1
+
+
+def test_compara_con_el_periodo_anterior(cliente):
+    import time as t
+    _pagina(cliente, "persona01a")
+    with cliente.app_mod.conexion() as c:
+        for i in range(3):
+            c.execute("INSERT INTO visitas (creado, dia, ruta, visitante, dispositivo) VALUES (?, ?, '/', ?, 'celular')", (t.time() - 8 * 86400, t.strftime("%Y-%m-%d", t.gmtime(t.time() - 3 * 3600 - 8 * 86400)), f"v{i}"))
+    _entrar(cliente)
+    a = _analitica(cliente, dias=7)
+    assert a["resumen"]["visitas"] == {"ahora": 1, "antes": 3} and len(a["serie"]) == 7
+    assert _analitica(cliente, desde=a["rango"]["antes_desde"], hasta=a["rango"]["antes_hasta"])["resumen"]["visitas"]["ahora"] == 3
+    for malo in ({"desde": "ayer"}, {"desde": "2026-12-31", "hasta": "2026-01-01"}, {"desde": "2010-01-01"}):
+        assert cliente.get("/api/admin/analitica", params=malo).status_code == 422
+
+
+def test_csv_sin_formulas_ni_datos_personales(cliente):
+    _pagina(cliente, "persona01a", c="=HYPERLINK(1)")
+    _pagina(cliente, "persona01b", "/proyectos/pala", c="-campana")
+    _uso(cliente, "accion", {"t": "contacto", "d": "mail"})
+    _entrar(cliente)
+    r = cliente.get("/api/admin/visitas.csv?dias=7")
+    lineas = r.content.decode("utf-8-sig").splitlines()
+    assert r.headers["content-type"].startswith("text/csv") and len(lineas) == 4
+    assert ";'-campana;" in lineas[2] and "=" not in r.text and "181.1.1.1" not in r.text
+    crudo = Path(cliente.app_mod.DB).read_bytes()
+    assert b"181.1.1.1" not in crudo and b"AppleWebKit" not in crudo

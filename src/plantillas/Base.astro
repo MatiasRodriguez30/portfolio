@@ -1,0 +1,61 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../estilos/base.css';
+const { titulo, descripcion, ruta = '/', imagen = '/videos/takana-pos.webp', seccion = '' } = Astro.props;
+const total = new URL(ruta, Astro.site).href;
+---
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151412" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href={total} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={total} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:image" content={new URL(imagen, Astro.site).href} />
+    <meta property="og:locale" content="es_AR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <slot name="cabeza" />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Ir al contenido</a>
+    <header class="barra">
+      <div class="caja barra__fila">
+        <a class="marca" href="/" aria-label="matidevs.site, inicio">matidevs<span>.site</span></a>
+        <nav aria-label="Secciones">
+          <ul class="menu">
+            <li><a href="/#proyectos" aria-current={seccion === 'proyectos' ? 'true' : undefined}>Proyectos</a></li>
+            <li class="menu__largo"><a href="/#numeros">Números</a></li>
+            <li class="menu__largo"><a href="/#sobre-mi">Sobre mí</a></li>
+            <li><a href="/#contacto">Contacto</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="barra__avance" aria-hidden="true"></div>
+    </header>
+    <main id="contenido"><slot /></main>
+    <footer class="pie">
+      <div class="caja pie__fila">
+        <p>Matías Rodríguez · Mendoza, Argentina</p>
+        <ul>
+          <li><a href="https://github.com/MatiasRodriguez30" rel="me">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/matias-rodriguez-156363229" rel="me">LinkedIn</a></li>
+        </ul>
+        <p>Visitas contadas de forma anónima, sin cookies.</p>
+      </div>
+    </footer>
+    <div class="globo" role="status" aria-live="polite"></div>
+    <script>
+      import '../scripts/medir.js';
+      import '../scripts/escena.js';
+    </script>
+  </body>
+</html>

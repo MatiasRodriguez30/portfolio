@@ -1,0 +1,5 @@
+---
+// Un sistema en movimiento: la portada fija y, cuando se ve, el adelanto sin sonido.
+const { slug, alt, pronto = false } = Astro.props;
+---
+<video class="marco" data-src={`/videos/${slug}-corto.mp4`} poster={`/videos/${slug}.webp`} width="1280" height="720" muted loop playsinline preload="none" aria-label={alt} data-pronto={pronto ? '' : undefined}></video>

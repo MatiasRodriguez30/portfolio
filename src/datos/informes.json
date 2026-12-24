@@ -1,0 +1,936 @@
+{
+ "pala": {
+  "slug": "pala",
+  "titulo": "P.A.L.A.",
+  "resumen": "P.A.L.A. conecta a estudiantes y graduados de una facultad con ofertas laborales publicadas por empresas y gestionadas por reclutadores. Reemplaza carteleras, mails masivos y grupos de mensajería por un único lugar con avisos filtrados por carrera, postulaciones con seguimiento y notificaciones.\n\nLo desarrollamos en equipo para el Seminario de la Facultad de Ingeniería de la UTN.",
+  "actualizado": 1796788481.4225655,
+  "secciones": [
+   {
+    "titulo": "Qué resuelve",
+    "texto": "Tiene tres actores. El postulante completa su perfil académico, genera su CV y se postula. El reclutador se asocia a empresas, publica avisos y resuelve las postulaciones. El administrador de la facultad gestiona carreras, empresas, catálogos y reportes.\n\nEl flujo completo: la empresa se registra, el reclutador pide asociarse y un administrador lo aprueba. El reclutador crea el aviso como borrador, lo publica, y los postulantes de las carreras indicadas lo ven entre sus recomendados. Cada postulación pasa por estados (enviada, citada, aceptada o rechazada) y cada cambio avisa por la app y por correo.",
+    "imagenes": [
+     {
+      "id": "9a90723511bb40ad922645d3bbad40a0",
+      "tipo": "imagen",
+      "nombre": "pala-inicio.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/9a90723511bb40ad922645d3bbad40a0.webp",
+      "tamano": 23606,
+      "descripcion": "Página de inicio: presentación pública y acceso para estudiantes y empresas",
+      "portada": true,
+      "ancho": 800,
+      "alto": 500
+     },
+     {
+      "id": "8ba71ace519a48829a59561f4205e8e9",
+      "tipo": "imagen",
+      "nombre": "pala-avisos.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/8ba71ace519a48829a59561f4205e8e9.webp",
+      "tamano": 28358,
+      "descripcion": "Avisos recomendados que se pueden ver sin registrarse",
+      "portada": false,
+      "ancho": 800,
+      "alto": 500
+     }
+    ]
+   },
+   {
+    "titulo": "Cuentas y seguridad",
+    "texto": "El registro y el login no viven en P.A.L.A.: los delega en el Subsistema de Seguridad, un servicio aparte que verifica el correo, guarda las contraseñas con BCrypt y devuelve roles y permisos. Cualquier otro sistema de la facultad podría reutilizarlo.\n\nCon eso, la API de P.A.L.A. emite su propio JWT y cada endpoint exige un permiso concreto (por ejemplo PUBLICAR_AVISO o RESOLVER_POSTULACION), no solo un rol.",
+    "imagenes": [
+     {
+      "id": "6b894bbcf7da45a9b5ea9b36d0b59790",
+      "tipo": "imagen",
+      "nombre": "pala-login.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/6b894bbcf7da45a9b5ea9b36d0b59790.webp",
+      "tamano": 8874,
+      "descripcion": "Inicio de sesión, validado contra el Subsistema de Seguridad",
+      "portada": false,
+      "ancho": 800,
+      "alto": 500
+     },
+     {
+      "id": "dc598c7f55d04df29a236aa41a319ec5",
+      "tipo": "imagen",
+      "nombre": "pala-registro.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/dc598c7f55d04df29a236aa41a319ec5.webp",
+      "tamano": 13264,
+      "descripcion": "Registro con perfil de postulante o de reclutador",
+      "portada": false,
+      "ancho": 800,
+      "alto": 500
+     }
+    ]
+   },
+   {
+    "titulo": "Arquitectura",
+    "texto": "Dos frontends en Next.js (la plataforma y el panel de seguridad) y dos backends en Java con Spring Boot, cada uno con su propia base en PostgreSQL.\n\nLos backends corren con Docker Compose en un servidor propio y se publican por un túnel de Cloudflare, sin puertos abiertos. Para no gastar memoria cuando nadie los usa, un proxy liviano los prende con el primer pedido y los apaga tras 15 minutos sin uso: la primera carga tarda unos 13 segundos y las siguientes, menos de uno.",
+    "imagenes": [
+     {
+      "id": "dfdb3cadcc0f4a74850f1c1695854bd8",
+      "tipo": "imagen",
+      "nombre": "pala-arquitectura.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/dfdb3cadcc0f4a74850f1c1695854bd8.webp",
+      "tamano": 74590,
+      "descripcion": "Arquitectura de la demo: frontends en Vercel, backends y base en un servidor propio",
+      "portada": false,
+      "ancho": 1800,
+      "alto": 1000
+     }
+    ]
+   },
+   {
+    "titulo": "Funciones destacadas",
+    "texto": "CV en PDF generado por el sistema con Apache PDFBox, pensado para que lo lean los filtros automáticos (ATS).\n\nAdaptación del CV a cada aviso con IA generativa (Gemini): reordena y resalta la experiencia que más se relaciona con lo que pide la oferta.\n\nHistorial completo de estados en avisos, postulaciones y solicitudes, con baja lógica en lugar de borrado, para poder auditar todo.\n\nSincronización mensual de carreras desde fuentes web de la universidad, y correos transaccionales con Resend.",
+    "imagenes": []
+   },
+   {
+    "titulo": "Stack",
+    "texto": "Backend: Java 21, Spring Boot 4, Spring Data JPA, Spring Security con JWT, Bean Validation, SpringDoc OpenAPI.\n\nDatos: PostgreSQL 17 (H2 en desarrollo local), backups diarios.\n\nFrontend: Next.js en Vercel.\n\nInfraestructura: Docker Compose, Cloudflare Tunnel, Resend, Cloudinary y Gemini.\n\nEn la sección Documentación está el PDF técnico con el modelo de datos, los permisos por rol y los grupos de endpoints.",
+    "imagenes": []
+   },
+   {
+    "titulo": "Equipo",
+    "texto": "Proyecto en equipo con Gabriel Villalobos, Laureano Rojas y Camila Villareal, para el Seminario de la Facultad de Ingeniería de la Universidad Tecnológica Nacional.",
+    "imagenes": []
+   }
+  ],
+  "imagenes": [
+   {
+    "id": "9a90723511bb40ad922645d3bbad40a0",
+    "tipo": "imagen",
+    "nombre": "pala-inicio.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/9a90723511bb40ad922645d3bbad40a0.webp",
+    "tamano": 23606,
+    "descripcion": "Página de inicio: presentación pública y acceso para estudiantes y empresas",
+    "portada": true,
+    "ancho": 800,
+    "alto": 500
+   },
+   {
+    "id": "8ba71ace519a48829a59561f4205e8e9",
+    "tipo": "imagen",
+    "nombre": "pala-avisos.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/8ba71ace519a48829a59561f4205e8e9.webp",
+    "tamano": 28358,
+    "descripcion": "Avisos recomendados que se pueden ver sin registrarse",
+    "portada": false,
+    "ancho": 800,
+    "alto": 500
+   },
+   {
+    "id": "6b894bbcf7da45a9b5ea9b36d0b59790",
+    "tipo": "imagen",
+    "nombre": "pala-login.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/6b894bbcf7da45a9b5ea9b36d0b59790.webp",
+    "tamano": 8874,
+    "descripcion": "Inicio de sesión, validado contra el Subsistema de Seguridad",
+    "portada": false,
+    "ancho": 800,
+    "alto": 500
+   },
+   {
+    "id": "dc598c7f55d04df29a236aa41a319ec5",
+    "tipo": "imagen",
+    "nombre": "pala-registro.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/dc598c7f55d04df29a236aa41a319ec5.webp",
+    "tamano": 13264,
+    "descripcion": "Registro con perfil de postulante o de reclutador",
+    "portada": false,
+    "ancho": 800,
+    "alto": 500
+   },
+   {
+    "id": "dfdb3cadcc0f4a74850f1c1695854bd8",
+    "tipo": "imagen",
+    "nombre": "pala-arquitectura.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/dfdb3cadcc0f4a74850f1c1695854bd8.webp",
+    "tamano": 74590,
+    "descripcion": "Arquitectura de la demo: frontends en Vercel, backends y base en un servidor propio",
+    "portada": false,
+    "ancho": 1800,
+    "alto": 1000
+   }
+  ],
+  "documentos": [
+   {
+    "id": "b9719824fcc8484b948f1cfa53b48290",
+    "tipo": "documento",
+    "nombre": "PALA-documentacion-tecnica.pdf",
+    "url": "https://portfolioapi.matidevs.site/archivos/b9719824fcc8484b948f1cfa53b48290.pdf",
+    "tamano": 124850,
+    "descripcion": "Documentación técnica de P.A.L.A. (PDF)",
+    "portada": false
+   }
+  ]
+ },
+ "seguridad": {
+  "slug": "seguridad",
+  "titulo": "Subsistema de Seguridad",
+  "resumen": "Servicio centralizado de gestión de identidad y accesos (IAM) pensado para que varios sistemas deleguen el registro de usuarios, la verificación de correo, el inicio de sesión y la recuperación de contraseña sin reimplementar seguridad en cada aplicación.\n\nNació como parte de P.A.L.A., pero está diseñado como servicio independiente: cada sistema consumidor se registra con su propia clave y administra sus roles y permisos por separado.",
+  "actualizado": 1796755050.3929782,
+  "secciones": [
+   {
+    "titulo": "Qué resuelve",
+    "texto": "Evita duplicar manejo de contraseñas, tokens y control de acceso entre aplicaciones. Cuando un sistema externo necesita registrar o autenticar a una persona, su backend se comunica con esta API y recibe un JWT con la identidad del usuario más los roles y permisos asignados específicamente para ese sistema.\n\nEl registro no inicia sesión de forma directa: crea el usuario, exige verificación por correo con un código y recién después habilita el acceso. También centraliza el reenvío de códigos y la recuperación de contraseña.",
+    "imagenes": []
+   },
+   {
+    "titulo": "Aislamiento entre sistemas",
+    "texto": "Cada aplicación consumidora se da de alta en la base y recibe una clave única (X-System-Key, UUID) que solo viaja desde el backend consumidor — nunca desde el navegador ni desde una app móvil.\n\nUn mismo usuario puede tener roles distintos en sistemas distintos sin mezclar permisos. Las contraseñas se almacenan hasheadas con BCrypt y la API expone documentación interactiva con Swagger/OpenAPI.",
+    "imagenes": [
+     {
+      "id": "6cb0355b837b427a8f015660dbaff7fb",
+      "tipo": "imagen",
+      "nombre": "seguridad-arquitectura.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/6cb0355b837b427a8f015660dbaff7fb.webp",
+      "tamano": 70246,
+      "descripcion": "Arquitectura IAM: sistemas consumidores con X-System-Key, API Spring Security y PostgreSQL",
+      "portada": false,
+      "ancho": 1800,
+      "alto": 1000
+     }
+    ]
+   },
+   {
+    "titulo": "Panel administrativo",
+    "texto": "Cuenta con su propio panel web en Next.js para administrar los sistemas clientes, roles, permisos y asignaciones de usuarios por sistema, además de las pantallas de login, verificación de correo y recuperación de contraseña.",
+    "imagenes": [
+     {
+      "id": "a9f1c8cbe479487ba436edc7ea0ce4c2",
+      "tipo": "imagen",
+      "nombre": "seguridad-login.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/a9f1c8cbe479487ba436edc7ea0ce4c2.webp",
+      "tamano": 14500,
+      "descripcion": "Pantalla de inicio de sesión y registro del panel de Seguridad",
+      "portada": true,
+      "ancho": 1280,
+      "alto": 800
+     }
+    ]
+   },
+   {
+    "titulo": "Stack",
+    "texto": "Backend: Java 17, Spring Boot, Spring Security, BCrypt, JWT, JPA/Hibernate y Swagger/OpenAPI.\n\nDatos: PostgreSQL.\n\nFrontend: Next.js 16, React 19, TypeScript y CSS Modules, desplegado en Vercel.\n\nInfraestructura: Docker Compose en servidor propio, expuesto por Cloudflare Tunnel junto con P.A.L.A.",
+    "imagenes": []
+   },
+   {
+    "titulo": "Equipo",
+    "texto": "Proyecto en equipo con Gabriel Villalobos, Laureano Rojas y Camila Villareal, desarrollado junto a P.A.L.A. para el Seminario de la Facultad de Ingeniería de la Universidad Tecnológica Nacional.",
+    "imagenes": []
+   }
+  ],
+  "imagenes": [
+   {
+    "id": "a9f1c8cbe479487ba436edc7ea0ce4c2",
+    "tipo": "imagen",
+    "nombre": "seguridad-login.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/a9f1c8cbe479487ba436edc7ea0ce4c2.webp",
+    "tamano": 14500,
+    "descripcion": "Pantalla de inicio de sesión y registro del panel de Seguridad",
+    "portada": true,
+    "ancho": 1280,
+    "alto": 800
+   },
+   {
+    "id": "6cb0355b837b427a8f015660dbaff7fb",
+    "tipo": "imagen",
+    "nombre": "seguridad-arquitectura.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/6cb0355b837b427a8f015660dbaff7fb.webp",
+    "tamano": 70246,
+    "descripcion": "Arquitectura IAM: sistemas consumidores con X-System-Key, API Spring Security y PostgreSQL",
+    "portada": false,
+    "ancho": 1800,
+    "alto": 1000
+   }
+  ],
+  "documentos": []
+ },
+ "quepuedocursar": {
+  "slug": "quepuedocursar",
+  "titulo": "Qué Puedo Cursar",
+  "resumen": "Aplicación web progresiva (PWA) para planificar una cursada universitaria con correlatividades complejas. Calcula en el momento qué materias se pueden cursar, cuáles conviene priorizar según cuántas otras desbloquean y cuál es el camino cuatrimestre a cuatrimestre hasta recibirse.\n\nIncluye agenda de cursada y exámenes sincronizada en tiempo real, modo sin conexión, recordatorios diarios por correo y grupos privados de estudio entre compañeros.",
+  "actualizado": 1796788481.4229834,
+  "secciones": [
+   {
+    "titulo": "Qué resuelve",
+    "texto": "Seguir un plan de estudios con decenas de materias obligatorias, electivas, regularidades y finales pendientes suele hacerse a mano en planillas. La app divide la planificación en cuatro vistas: Hoy (qué podés cursar ya, ordenado por impacto en cascada, qué te falta para destrabar las bloqueadas y agenda de las próximas 48 horas), Mi carrera (malla interactiva por año con resaltado de correlativas), Camino (itinerario cuatrimestre a cuatrimestre y créditos de electivas) y Agenda (semana completa, vista diaria y mensual).",
+    "imagenes": [
+     {
+      "id": "9058f625d4914520938c08e1dfc15422",
+      "tipo": "imagen",
+      "nombre": "qpc-hoy.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/9058f625d4914520938c08e1dfc15422.webp",
+      "tamano": 60258,
+      "descripcion": "Vista Hoy: balance de cursada, materias ordenadas por impacto en cascada y amigos cursando (datos demo)",
+      "portada": true,
+      "ancho": 1280,
+      "alto": 800
+     },
+     {
+      "id": "81dd98ed93b9469c94c7eddd29b1afb6",
+      "tipo": "imagen",
+      "nombre": "qpc-carrera.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/81dd98ed93b9469c94c7eddd29b1afb6.webp",
+      "tamano": 95622,
+      "descripcion": "Vista Mi carrera: malla interactiva por año con resaltado de correlativas y ficha de detalle",
+      "portada": false,
+      "ancho": 1280,
+      "alto": 800
+     },
+     {
+      "id": "070dd63c71934579bd80b64475448d41",
+      "tipo": "imagen",
+      "nombre": "qpc-camino.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/070dd63c71934579bd80b64475448d41.webp",
+      "tamano": 66872,
+      "descripcion": "Vista Camino: itinerario óptimo y predicción de desbloqueos según materias en curso",
+      "portada": false,
+      "ancho": 1280,
+      "alto": 800
+     }
+    ]
+   },
+   {
+    "titulo": "Tiempo real y capa social",
+    "texto": "Los cambios de plan, eventos y progreso se sincronizan por WebSocket. Cada persona puede armar o sumarse a un grupo privado con un código de invitación, elegir un apodo sin exponer su correo y decidir si comparte o no su avance.\n\nCuando la preferencia de compartir está apagada, rige en ambos sentidos: el usuario no envía ni recibe logros, ranking ni materias en curso. Las actualizaciones de progreso propio viajan únicamente a los dispositivos del mismo usuario.",
+    "imagenes": [
+     {
+      "id": "272548af9bda43e7977a2ce50ebaf2eb",
+      "tipo": "imagen",
+      "nombre": "qpc-agenda.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/272548af9bda43e7977a2ce50ebaf2eb.webp",
+      "tamano": 48838,
+      "descripcion": "Agenda universitaria sincronizada en vivo por WebSocket con semana completa de 7 días",
+      "portada": false,
+      "ancho": 1280,
+      "alto": 800
+     }
+    ]
+   },
+   {
+    "titulo": "Offline, recordatorios y operación",
+    "texto": "El frontend es una PWA instalable con fuentes autoalojadas, caché local por sesión, service worker y escritura optimista con rollback si falla la red.\n\nTodos los días a las 21:00 (hora Argentina) un scheduler envía por correo la agenda del día siguiente vía Resend. El mismo contenedor del backend aloja un bot de Telegram que informa estado del servidor, alertas de caída, deploys y consultas rápidas de cursada.",
+    "imagenes": [
+     {
+      "id": "8a24dda982784c589f5298359e070a73",
+      "tipo": "imagen",
+      "nombre": "qpc-login.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/8a24dda982784c589f5298359e070a73.webp",
+      "tamano": 14076,
+      "descripcion": "Pantalla de acceso con estética Fanzine Risograph y la mascota Tito el cobayo",
+      "portada": false,
+      "ancho": 1280,
+      "alto": 800
+     }
+    ]
+   },
+   {
+    "titulo": "Calidad y despliegue",
+    "texto": "El repositorio cuenta con integración continua en GitHub Actions que ejecuta lint, tests unitarios y de integración, build, prueba de imagen Docker y escaneo de secretos con gitleaks en cada PR, con la rama principal protegida.\n\nEl backend corre en un servidor casero con Docker Compose, SQLite en modo WAL y auto-deploy automático desde main; el frontend se publica en Vercel.",
+    "imagenes": [
+     {
+      "id": "b6c8fea9549443979c86617d9896ef51",
+      "tipo": "imagen",
+      "nombre": "qpc-admin-db.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/b6c8fea9549443979c86617d9896ef51.webp",
+      "tamano": 58692,
+      "descripcion": "Panel de administración: inspector de base de datos de solo lectura con las 11 tablas del modelo",
+      "portada": false,
+      "ancho": 1280,
+      "alto": 800
+     }
+    ]
+   },
+   {
+    "titulo": "Stack",
+    "texto": "Backend: Python, FastAPI, SQLAlchemy 2, SQLite (WAL), WebSocket, slowapi y pytest.\n\nFrontend: React 19, Vite, Tailwind CSS 4, Vitest y PWA (Service Worker).\n\nInfraestructura: Docker Compose, Cloudflare Tunnel, Vercel, Resend y bot de Telegram.",
+    "imagenes": [
+     {
+      "id": "17bf9b7eb2b0486d960e9e0398e9c615",
+      "tipo": "imagen",
+      "nombre": "qpc-arquitectura.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/17bf9b7eb2b0486d960e9e0398e9c615.webp",
+      "tamano": 71034,
+      "descripcion": "Arquitectura de producción: PWA en Vercel, API FastAPI + WebSocket y bot en servidor propio",
+      "portada": false,
+      "ancho": 1800,
+      "alto": 1000
+     }
+    ]
+   }
+  ],
+  "imagenes": [
+   {
+    "id": "9058f625d4914520938c08e1dfc15422",
+    "tipo": "imagen",
+    "nombre": "qpc-hoy.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/9058f625d4914520938c08e1dfc15422.webp",
+    "tamano": 60258,
+    "descripcion": "Vista Hoy: balance de cursada, materias ordenadas por impacto en cascada y amigos cursando (datos demo)",
+    "portada": true,
+    "ancho": 1280,
+    "alto": 800
+   },
+   {
+    "id": "81dd98ed93b9469c94c7eddd29b1afb6",
+    "tipo": "imagen",
+    "nombre": "qpc-carrera.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/81dd98ed93b9469c94c7eddd29b1afb6.webp",
+    "tamano": 95622,
+    "descripcion": "Vista Mi carrera: malla interactiva por año con resaltado de correlativas y ficha de detalle",
+    "portada": false,
+    "ancho": 1280,
+    "alto": 800
+   },
+   {
+    "id": "070dd63c71934579bd80b64475448d41",
+    "tipo": "imagen",
+    "nombre": "qpc-camino.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/070dd63c71934579bd80b64475448d41.webp",
+    "tamano": 66872,
+    "descripcion": "Vista Camino: itinerario óptimo y predicción de desbloqueos según materias en curso",
+    "portada": false,
+    "ancho": 1280,
+    "alto": 800
+   },
+   {
+    "id": "272548af9bda43e7977a2ce50ebaf2eb",
+    "tipo": "imagen",
+    "nombre": "qpc-agenda.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/272548af9bda43e7977a2ce50ebaf2eb.webp",
+    "tamano": 48838,
+    "descripcion": "Agenda universitaria sincronizada en vivo por WebSocket con semana completa de 7 días",
+    "portada": false,
+    "ancho": 1280,
+    "alto": 800
+   },
+   {
+    "id": "b6c8fea9549443979c86617d9896ef51",
+    "tipo": "imagen",
+    "nombre": "qpc-admin-db.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/b6c8fea9549443979c86617d9896ef51.webp",
+    "tamano": 58692,
+    "descripcion": "Panel de administración: inspector de base de datos de solo lectura con las 11 tablas del modelo",
+    "portada": false,
+    "ancho": 1280,
+    "alto": 800
+   },
+   {
+    "id": "8a24dda982784c589f5298359e070a73",
+    "tipo": "imagen",
+    "nombre": "qpc-login.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/8a24dda982784c589f5298359e070a73.webp",
+    "tamano": 14076,
+    "descripcion": "Pantalla de acceso con estética Fanzine Risograph y la mascota Tito el cobayo",
+    "portada": false,
+    "ancho": 1280,
+    "alto": 800
+   },
+   {
+    "id": "17bf9b7eb2b0486d960e9e0398e9c615",
+    "tipo": "imagen",
+    "nombre": "qpc-arquitectura.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/17bf9b7eb2b0486d960e9e0398e9c615.webp",
+    "tamano": 71034,
+    "descripcion": "Arquitectura de producción: PWA en Vercel, API FastAPI + WebSocket y bot en servidor propio",
+    "portada": false,
+    "ancho": 1800,
+    "alto": 1000
+   }
+  ],
+  "documentos": []
+ },
+ "takana-pos": {
+  "slug": "takana-pos",
+  "titulo": "POS Takana",
+  "resumen": "Sistema de punto de venta (POS) pensado para un comercio de alimentos y accesorios para mascotas. Permite cobrar desde el mostrador con lector de código de barras o cámara del celular, consultar precios al instante, administrar productos con múltiples presentaciones y operar incluso si se corta internet.\n\nFunciona tanto como aplicación web (PC de mostrador, tablet o celular) como en una app nativa Android empaquetada con Capacitor.",
+  "actualizado": 1797997051.92652,
+  "secciones": [
+   {
+    "titulo": "Operación en mostrador",
+    "texto": "Terminal de venta con carrito, atajos de teclado y lectura de códigos de barras por lector USB/Bluetooth o cámara (ML Kit nativo en Android y html5-qrcode en navegador). Cada código de barras identifica una presentación puntual — por ejemplo 1 kg, 10 kg o 20 kg de un mismo alimento — y la agrega directo al ticket.\n\nIncluye carga de cantidad por importe (\"dame $500\", calculando la fracción exacta sin redondear), consulta rápida de precios sin armar una venta e historial con el precio congelado al momento de cada operación.",
+    "imagenes": [
+     {
+      "id": "cdb3577f746843bc9d5c6b595629cbfe",
+      "tipo": "imagen",
+      "nombre": "pos-terminal.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/cdb3577f746843bc9d5c6b595629cbfe.webp",
+      "tamano": 118642,
+      "descripcion": "Vender: catálogo con precios por tamaño, stock a la vista y ticket en curso (datos de demostración)",
+      "portada": true,
+      "ancho": 1920,
+      "alto": 1200
+     },
+     {
+      "id": "83c141a16c77463d9c1711388abf010b",
+      "tipo": "imagen",
+      "nombre": "pos-terminal-oscuro.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/83c141a16c77463d9c1711388abf010b.webp",
+      "tamano": 115592,
+      "descripcion": "La misma pantalla de venta en modo oscuro",
+      "portada": false,
+      "ancho": 1920,
+      "alto": 1200
+     },
+     {
+      "id": "eb15f8a2a827482cb8939c6c29e1c3cf",
+      "tipo": "imagen",
+      "nombre": "pos-consulta-precio.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/eb15f8a2a827482cb8939c6c29e1c3cf.webp",
+      "tamano": 39518,
+      "descripcion": "Consulta rápida de precios por nombre, lector o cámara",
+      "portada": false,
+      "ancho": 1920,
+      "alto": 1200
+     }
+    ]
+   },
+   {
+    "titulo": "Trabajo sin conexión y etiquetas",
+    "texto": "El catálogo queda guardado localmente y las ventas registradas sin conexión entran en una cola que se sincroniza sola apenas vuelve la red.\n\nPara productos sueltos o sin código de fábrica, el sistema genera códigos internos y arma planillas de etiquetas listas para imprimir en PDF. Al escanear un producto en la sección Catálogo se abre directamente su ficha de edición.",
+    "imagenes": [
+     {
+      "id": "2f12bf5f44874e8cbdb1dbf3cedcaf3c",
+      "tipo": "imagen",
+      "nombre": "pos-productos.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/2f12bf5f44874e8cbdb1dbf3cedcaf3c.webp",
+      "tamano": 134112,
+      "descripcion": "Productos: tamaños, precios, códigos, costo, recargo y etiquetas en PDF",
+      "portada": false,
+      "ancho": 1920,
+      "alto": 1200
+     }
+    ]
+   },
+   {
+    "titulo": "Búsqueda semántica y gestión",
+    "texto": "Además de la búsqueda exacta por nombre o código, el backend corre embeddings locales con ONNX Runtime para encontrar productos por significado aunque se escriban distinto. Esa búsqueda puede prenderse o apagarse en caliente desde un bot de Telegram para liberar memoria cuando no se usa.\n\nEl alta de usuarios, el cambio de contraseña y las bajas también se administran desde el bot de Telegram contra un endpoint interno, con roles de administrador, vendedor e invitado validados en el servidor.",
+    "imagenes": [
+     {
+      "id": "e3846f18ac8344a48b6c5c2cb3d7a972",
+      "tipo": "imagen",
+      "nombre": "pos-catalogos.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/e3846f18ac8344a48b6c5c2cb3d7a972.webp",
+      "tamano": 60968,
+      "descripcion": "Ajustes: categorías, tipos de presentación y medios de pago",
+      "portada": false,
+      "ancho": 1920,
+      "alto": 1200
+     },
+     {
+      "id": "d6f709531e154865b2ec6a7e4e33b485",
+      "tipo": "imagen",
+      "nombre": "pos-login.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/d6f709531e154865b2ec6a7e4e33b485.webp",
+      "tamano": 23860,
+      "descripcion": "Pantalla de acceso",
+      "portada": false,
+      "ancho": 1920,
+      "alto": 1200
+     },
+     {
+      "id": "cb78c16e272a4c4ebdec2a3d4fe3a0a1",
+      "tipo": "imagen",
+      "nombre": "pos-panel.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/cb78c16e272a4c4ebdec2a3d4fe3a0a1.webp",
+      "tamano": 90362,
+      "descripcion": "Panel: ventas por día y por hora, medios de pago, ganancia y lo más vendido (datos de demostración)",
+      "portada": false,
+      "ancho": 1920,
+      "alto": 1200
+     },
+     {
+      "id": "2be0987550cf49e1a878945857d73b7b",
+      "tipo": "imagen",
+      "nombre": "pos-asistente.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/2be0987550cf49e1a878945857d73b7b.webp",
+      "tamano": 65944,
+      "descripcion": "Asistente con IA: prepara la ficha y nada se guarda hasta confirmar (ejemplo de demostración)",
+      "portada": false,
+      "ancho": 1920,
+      "alto": 1200
+     }
+    ]
+   },
+   {
+    "titulo": "Stack",
+    "texto": "Backend: Python, FastAPI, SQLAlchemy 2, SQLite, JWT y ONNX Runtime.\n\nFrontend y app móvil: React 18, Vite, Tailwind CSS, Capacitor 8 y ML Kit para escaneo nativo en Android.\n\nInfraestructura: Docker Compose en servidor propio, Cloudflare Tunnel, Vercel y bot de Telegram.",
+    "imagenes": [
+     {
+      "id": "4743ba2fd0dc4eec83f9b9ab7bd2a164",
+      "tipo": "imagen",
+      "nombre": "pos-arquitectura.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/4743ba2fd0dc4eec83f9b9ab7bd2a164.webp",
+      "tamano": 77736,
+      "descripcion": "Arquitectura web, app Android (Capacitor + ML Kit), búsqueda semántica ONNX y bot de Telegram",
+      "portada": false,
+      "ancho": 1800,
+      "alto": 1000
+     }
+    ]
+   }
+  ],
+  "imagenes": [
+   {
+    "id": "cdb3577f746843bc9d5c6b595629cbfe",
+    "tipo": "imagen",
+    "nombre": "pos-terminal.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/cdb3577f746843bc9d5c6b595629cbfe.webp",
+    "tamano": 118642,
+    "descripcion": "Vender: catálogo con precios por tamaño, stock a la vista y ticket en curso (datos de demostración)",
+    "portada": true,
+    "ancho": 1920,
+    "alto": 1200
+   },
+   {
+    "id": "83c141a16c77463d9c1711388abf010b",
+    "tipo": "imagen",
+    "nombre": "pos-terminal-oscuro.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/83c141a16c77463d9c1711388abf010b.webp",
+    "tamano": 115592,
+    "descripcion": "La misma pantalla de venta en modo oscuro",
+    "portada": false,
+    "ancho": 1920,
+    "alto": 1200
+   },
+   {
+    "id": "eb15f8a2a827482cb8939c6c29e1c3cf",
+    "tipo": "imagen",
+    "nombre": "pos-consulta-precio.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/eb15f8a2a827482cb8939c6c29e1c3cf.webp",
+    "tamano": 39518,
+    "descripcion": "Consulta rápida de precios por nombre, lector o cámara",
+    "portada": false,
+    "ancho": 1920,
+    "alto": 1200
+   },
+   {
+    "id": "2f12bf5f44874e8cbdb1dbf3cedcaf3c",
+    "tipo": "imagen",
+    "nombre": "pos-productos.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/2f12bf5f44874e8cbdb1dbf3cedcaf3c.webp",
+    "tamano": 134112,
+    "descripcion": "Productos: tamaños, precios, códigos, costo, recargo y etiquetas en PDF",
+    "portada": false,
+    "ancho": 1920,
+    "alto": 1200
+   },
+   {
+    "id": "e3846f18ac8344a48b6c5c2cb3d7a972",
+    "tipo": "imagen",
+    "nombre": "pos-catalogos.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/e3846f18ac8344a48b6c5c2cb3d7a972.webp",
+    "tamano": 60968,
+    "descripcion": "Ajustes: categorías, tipos de presentación y medios de pago",
+    "portada": false,
+    "ancho": 1920,
+    "alto": 1200
+   },
+   {
+    "id": "d6f709531e154865b2ec6a7e4e33b485",
+    "tipo": "imagen",
+    "nombre": "pos-login.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/d6f709531e154865b2ec6a7e4e33b485.webp",
+    "tamano": 23860,
+    "descripcion": "Pantalla de acceso",
+    "portada": false,
+    "ancho": 1920,
+    "alto": 1200
+   },
+   {
+    "id": "cb78c16e272a4c4ebdec2a3d4fe3a0a1",
+    "tipo": "imagen",
+    "nombre": "pos-panel.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/cb78c16e272a4c4ebdec2a3d4fe3a0a1.webp",
+    "tamano": 90362,
+    "descripcion": "Panel: ventas por día y por hora, medios de pago, ganancia y lo más vendido (datos de demostración)",
+    "portada": false,
+    "ancho": 1920,
+    "alto": 1200
+   },
+   {
+    "id": "2be0987550cf49e1a878945857d73b7b",
+    "tipo": "imagen",
+    "nombre": "pos-asistente.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/2be0987550cf49e1a878945857d73b7b.webp",
+    "tamano": 65944,
+    "descripcion": "Asistente con IA: prepara la ficha y nada se guarda hasta confirmar (ejemplo de demostración)",
+    "portada": false,
+    "ancho": 1920,
+    "alto": 1200
+   },
+   {
+    "id": "4743ba2fd0dc4eec83f9b9ab7bd2a164",
+    "tipo": "imagen",
+    "nombre": "pos-arquitectura.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/4743ba2fd0dc4eec83f9b9ab7bd2a164.webp",
+    "tamano": 77736,
+    "descripcion": "Arquitectura web, app Android (Capacitor + ML Kit), búsqueda semántica ONNX y bot de Telegram",
+    "portada": false,
+    "ancho": 1800,
+    "alto": 1000
+   }
+  ],
+  "documentos": []
+ },
+ "startmed": {
+  "slug": "startmed",
+  "titulo": "StartMed",
+  "resumen": "Sistema de gestión de cirugías desarrollado en equipo para el Hospital Universitario de la UNCuyo. Centraliza todo el circuito prequirúrgico y quirúrgico: agenda de quirófanos, autorizaciones ante obras sociales, pedidos de materiales y hemoderivados, evaluación pre-anestésica, preparación del paciente y consentimientos informados.\n\nCuenta con paneles diferenciados por rol médico y administrativo, un portal propio para pacientes y una demo pública en un servidor propio.",
+  "actualizado": 1797962491.5214753,
+  "secciones": [
+   {
+    "titulo": "Qué resuelve",
+    "texto": "Coordina a todos los actores que intervienen antes y durante una cirugía. Cada perfil — administrador, gestor de quirófano, cirujano y anestesista — aterriza en su propio panel y ve únicamente las acciones e información que le corresponden, con un tablero de seguimiento tipo semáforo por cirugía.\n\nEl paciente accede a un portal independiente sin ser usuario del staff hospitalario, donde consulta su preparación, indicaciones y cobertura.",
+    "imagenes": [
+     {
+      "id": "76a1f5f5c0304f5088e2bf5e5ea34540",
+      "tipo": "imagen",
+      "nombre": "startmed-inicio.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/76a1f5f5c0304f5088e2bf5e5ea34540.webp",
+      "tamano": 101364,
+      "descripcion": "Portada pública con acceso diferenciado para pacientes y personal hospitalario",
+      "portada": true,
+      "ancho": 1280,
+      "alto": 800
+     },
+     {
+      "id": "c4c3833cb3434bb79c48013bfe562d0e",
+      "tipo": "imagen",
+      "nombre": "startmed-tablero.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/c4c3833cb3434bb79c48013bfe562d0e.webp",
+      "tamano": 54832,
+      "descripcion": "Tablero del gestor de quirófano con semáforo de cirugías y agenda del día (datos de demostración)",
+      "portada": false,
+      "ancho": 1280,
+      "alto": 800
+     },
+     {
+      "id": "939348ffc280456b92aebf805cabd393",
+      "tipo": "imagen",
+      "nombre": "startmed-agenda.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/939348ffc280456b92aebf805cabd393.webp",
+      "tamano": 24568,
+      "descripcion": "Agenda mensual y semanal de quirófanos",
+      "portada": false,
+      "ancho": 1280,
+      "alto": 800
+     },
+     {
+      "id": "2e6c6e61be954ae691a651596146fa96",
+      "tipo": "imagen",
+      "nombre": "startmed-expediente.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/2e6c6e61be954ae691a651596146fa96.webp",
+      "tamano": 43906,
+      "descripcion": "Expediente quirúrgico: autorización, estudios, evaluación anestésica, materiales, hemoderivados y consentimiento",
+      "portada": false,
+      "ancho": 1280,
+      "alto": 800
+     },
+     {
+      "id": "c4b0a5340284458c829840758ff2b0b2",
+      "tipo": "imagen",
+      "nombre": "startmed-portal-paciente.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/c4b0a5340284458c829840758ff2b0b2.webp",
+      "tamano": 45316,
+      "descripcion": "Portal del paciente: seguimiento del proceso prequirúrgico y confirmación de turno",
+      "portada": false,
+      "ancho": 1280,
+      "alto": 800
+     }
+    ]
+   },
+   {
+    "titulo": "Modelo de datos y seguridad",
+    "texto": "El dominio se apoya en un esquema relacional de 69 tablas y 80 claves foráneas organizadas en 15 migraciones por módulo, con bajas lógicas y estados historiados por rangos de fecha para conservar trazabilidad clínica.\n\nEl acceso se valida contra la tabla de usuarios del dominio, con límite de intentos por usuario e IP, middleware por rol y verificación en dos pasos (TOTP con app autenticadora). Los correos transaccionales se envían por API vía Resend.",
+    "imagenes": [
+     {
+      "id": "6ffc7fac18454dcfafded4c5e3c75346",
+      "tipo": "imagen",
+      "nombre": "startmed-cirujano.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/6ffc7fac18454dcfafded4c5e3c75346.webp",
+      "tamano": 46148,
+      "descripcion": "Panel del cirujano con cirugías programadas, alertas de implantes y estado del checklist",
+      "portada": false,
+      "ancho": 1280,
+      "alto": 800
+     },
+     {
+      "id": "356a65b67dc14c97b4a45f61afe9e764",
+      "tipo": "imagen",
+      "nombre": "startmed-anestesista.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/356a65b67dc14c97b4a45f61afe9e764.webp",
+      "tamano": 60902,
+      "descripcion": "Panel de evaluaciones anestésicas: clasificación ASA, cuestionarios recibidos y alertas clínicas",
+      "portada": false,
+      "ancho": 1280,
+      "alto": 800
+     },
+     {
+      "id": "6a93280721a24342af18db93b7938de4",
+      "tipo": "imagen",
+      "nombre": "startmed-catalogos.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/6a93280721a24342af18db93b7938de4.webp",
+      "tamano": 52838,
+      "descripcion": "Administración de datos maestros y catálogos del sistema hospitalario",
+      "portada": false,
+      "ancho": 1280,
+      "alto": 800
+     }
+    ]
+   },
+   {
+    "titulo": "Asistente y pruebas",
+    "texto": "Incluye un asistente conversacional opcional sobre Gemini (con límites de consultas por minuto y por día, sin guardar conversaciones en el servidor) que guía al usuario dentro del sistema y ofrece accesos directos a cada pantalla.\n\nLa suite de tests automatizados recorre por reflexión los 69 modelos y sus 162 relaciones para detectar desfasajes con el esquema, además de validar login, permisos por rol, semáforo de cirugías sin consultas N+1 y cálculos clínicos como horas de ayuno.",
+    "imagenes": [
+     {
+      "id": "cf8b808f85994a59b741e4bf7232757d",
+      "tipo": "imagen",
+      "nombre": "startmed-direccion.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/cf8b808f85994a59b741e4bf7232757d.webp",
+      "tamano": 41900,
+      "descripcion": "Panel de Dirección Médica: volumen mensual de cirugías, tasa de suspensión y uso de quirófanos",
+      "portada": false,
+      "ancho": 1280,
+      "alto": 800
+     }
+    ]
+   },
+   {
+    "titulo": "Stack",
+    "texto": "Backend y vistas: PHP 8.3, Laravel 13, Blade, Vite y JavaScript.\n\nDatos: PostgreSQL 17 (69 tablas, 80 FKs).\n\nServicios e infraestructura: Docker Compose en un servidor propio, publicado por un túnel de Cloudflare (demo en startmed.matidevs.site), Resend (correo por API) y Gemini (asistente opcional).",
+    "imagenes": [
+     {
+      "id": "e958afc6dbe249af935833edf1526741",
+      "tipo": "imagen",
+      "nombre": "startmed-arquitectura.webp",
+      "url": "https://portfolioapi.matidevs.site/archivos/e958afc6dbe249af935833edf1526741.webp",
+      "tamano": 116012,
+      "descripcion": "Arquitectura de StartMed: Laravel 13 y PostgreSQL en un servidor propio, detrás de un túnel de Cloudflare",
+      "portada": false,
+      "ancho": 1800,
+      "alto": 1000
+     }
+    ]
+   },
+   {
+    "titulo": "Equipo",
+    "texto": "Proyecto en equipo con Leandro Licata, Gonzalo Tapia, Jonatan Cala y Federico Calafiore, para el Hospital Universitario (UNCuyo).",
+    "imagenes": []
+   }
+  ],
+  "imagenes": [
+   {
+    "id": "76a1f5f5c0304f5088e2bf5e5ea34540",
+    "tipo": "imagen",
+    "nombre": "startmed-inicio.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/76a1f5f5c0304f5088e2bf5e5ea34540.webp",
+    "tamano": 101364,
+    "descripcion": "Portada pública con acceso diferenciado para pacientes y personal hospitalario",
+    "portada": true,
+    "ancho": 1280,
+    "alto": 800
+   },
+   {
+    "id": "c4c3833cb3434bb79c48013bfe562d0e",
+    "tipo": "imagen",
+    "nombre": "startmed-tablero.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/c4c3833cb3434bb79c48013bfe562d0e.webp",
+    "tamano": 54832,
+    "descripcion": "Tablero del gestor de quirófano con semáforo de cirugías y agenda del día (datos de demostración)",
+    "portada": false,
+    "ancho": 1280,
+    "alto": 800
+   },
+   {
+    "id": "939348ffc280456b92aebf805cabd393",
+    "tipo": "imagen",
+    "nombre": "startmed-agenda.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/939348ffc280456b92aebf805cabd393.webp",
+    "tamano": 24568,
+    "descripcion": "Agenda mensual y semanal de quirófanos",
+    "portada": false,
+    "ancho": 1280,
+    "alto": 800
+   },
+   {
+    "id": "2e6c6e61be954ae691a651596146fa96",
+    "tipo": "imagen",
+    "nombre": "startmed-expediente.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/2e6c6e61be954ae691a651596146fa96.webp",
+    "tamano": 43906,
+    "descripcion": "Expediente quirúrgico: autorización, estudios, evaluación anestésica, materiales, hemoderivados y consentimiento",
+    "portada": false,
+    "ancho": 1280,
+    "alto": 800
+   },
+   {
+    "id": "c4b0a5340284458c829840758ff2b0b2",
+    "tipo": "imagen",
+    "nombre": "startmed-portal-paciente.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/c4b0a5340284458c829840758ff2b0b2.webp",
+    "tamano": 45316,
+    "descripcion": "Portal del paciente: seguimiento del proceso prequirúrgico y confirmación de turno",
+    "portada": false,
+    "ancho": 1280,
+    "alto": 800
+   },
+   {
+    "id": "6ffc7fac18454dcfafded4c5e3c75346",
+    "tipo": "imagen",
+    "nombre": "startmed-cirujano.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/6ffc7fac18454dcfafded4c5e3c75346.webp",
+    "tamano": 46148,
+    "descripcion": "Panel del cirujano con cirugías programadas, alertas de implantes y estado del checklist",
+    "portada": false,
+    "ancho": 1280,
+    "alto": 800
+   },
+   {
+    "id": "356a65b67dc14c97b4a45f61afe9e764",
+    "tipo": "imagen",
+    "nombre": "startmed-anestesista.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/356a65b67dc14c97b4a45f61afe9e764.webp",
+    "tamano": 60902,
+    "descripcion": "Panel de evaluaciones anestésicas: clasificación ASA, cuestionarios recibidos y alertas clínicas",
+    "portada": false,
+    "ancho": 1280,
+    "alto": 800
+   },
+   {
+    "id": "cf8b808f85994a59b741e4bf7232757d",
+    "tipo": "imagen",
+    "nombre": "startmed-direccion.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/cf8b808f85994a59b741e4bf7232757d.webp",
+    "tamano": 41900,
+    "descripcion": "Panel de Dirección Médica: volumen mensual de cirugías, tasa de suspensión y uso de quirófanos",
+    "portada": false,
+    "ancho": 1280,
+    "alto": 800
+   },
+   {
+    "id": "6a93280721a24342af18db93b7938de4",
+    "tipo": "imagen",
+    "nombre": "startmed-catalogos.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/6a93280721a24342af18db93b7938de4.webp",
+    "tamano": 52838,
+    "descripcion": "Administración de datos maestros y catálogos del sistema hospitalario",
+    "portada": false,
+    "ancho": 1280,
+    "alto": 800
+   },
+   {
+    "id": "e958afc6dbe249af935833edf1526741",
+    "tipo": "imagen",
+    "nombre": "startmed-arquitectura.webp",
+    "url": "https://portfolioapi.matidevs.site/archivos/e958afc6dbe249af935833edf1526741.webp",
+    "tamano": 116012,
+    "descripcion": "Arquitectura de StartMed: Laravel 13 y PostgreSQL en un servidor propio, detrás de un túnel de Cloudflare",
+    "portada": false,
+    "ancho": 1800,
+    "alto": 1000
+   }
+  ],
+  "documentos": []
+ }
+}

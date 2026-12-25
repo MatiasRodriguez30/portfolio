@@ -1,5 +1,6 @@
 ---
 import Base from '../../plantillas/Base.astro';
+import Arquitectura from '../../componentes/Arquitectura.astro';
 import medidas from '../../datos/medidas.json';
 import numeros from '../../datos/numeros.json';
 import informes from '../../datos/informes.json';
@@ -89,6 +90,11 @@ const parrafos = (t) => String(t || '').split(/\n\s*\n/).map((x) => x.trim()).fi
       <button type="button" class="boton imprimir">Guardar el informe en PDF</button>
     </section>
 
+    <section class="caja seccion plano-final" data-seccion="arquitectura" aria-labelledby="t-arquitectura">
+      <h2 id="t-arquitectura" class="titulo estira">Arquitectura</h2>
+      <Arquitectura slug={p.slug} />
+    </section>
+
     <a class="sigue" href={`/proyectos/${sigue.slug}`} style={`--fondo:${sigue.color.fondo};--tono:${sigue.color.tinta}`}><span class="caja"><small>Sigue</small><b>{sigue.nombre}</b></span></a>
   </article>
 
@@ -155,6 +161,7 @@ const parrafos = (t) => String(t || '').split(/\n\s*\n/).map((x) => x.trim()).fi
   .imprimir { margin-top: 26px; }
   @media (max-width: 760px) { .presenta, .informe section { grid-template-columns: 1fr; } }
 
+  .plano-final { padding-top: 0; }
   .sigue { display: block; background: var(--fondo); color: var(--tono); text-decoration: none; padding-block: clamp(40px, 6vw, 84px); }
   .sigue span { display: block; } .sigue small { font-size: 1.05rem; } .sigue b { display: block; font-size: clamp(2.8rem, 10vw, 9rem); line-height: .86; text-transform: uppercase; font-stretch: 66%; letter-spacing: -.02em; transition: font-stretch .6s var(--salida); } .sigue:hover b { font-stretch: 80%; }
 

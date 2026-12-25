@@ -49,3 +49,15 @@ fetch(`https://portfolioapi.matidevs.site/api/proyectos/${caja.dataset.informe}`
     return n;
   }));
 }).catch(() => {});
+
+// El diagrama: al pasar por una pieza se ve sólo con quién habla.
+const plano = $('[data-arq] .plano');
+if (plano && matchMedia('(hover: hover)').matches) {
+  const cables = $$('[data-de]', plano), piezas = $$('[data-pieza]', plano);
+  piezas.forEach((p) => p.addEventListener('pointerenter', () => {
+    const yo = p.dataset.pieza, junto = new Set([yo]);
+    cables.forEach((c) => { const toca = c.dataset.de === yo || c.dataset.a === yo; c.classList.toggle('junto', toca); if (toca) junto.add(c.dataset.de).add(c.dataset.a); });
+    piezas.forEach((x) => x.classList.toggle('junto', junto.has(x.dataset.pieza))); plano.classList.add('mira');
+  }));
+  piezas.forEach((p) => p.addEventListener('pointerleave', () => plano.classList.remove('mira')));
+}

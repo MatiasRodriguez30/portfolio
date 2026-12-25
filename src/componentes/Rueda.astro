@@ -1,0 +1,41 @@
+---
+// Los sistemas en una rueda que avanza sola, despacio. También se gira arrastrando, con las flechas o el teclado, y se puede frenar. Sin JavaScript queda una tira que se desliza.
+import Marco from './Marco.astro';
+const { proyectos } = Astro.props;
+const n = proyectos.length;
+const lugar = (i) => (i > n / 2 ? i - n : i);
+---
+<div class="rueda" role="group" aria-roledescription="carrusel" aria-label="Los sistemas funcionando" data-rueda>
+  <ul>
+    {proyectos.map((p, i) => (
+      <li style={`--d:${lugar(i)};--l:${Math.abs(lugar(i))}`}>
+        <a href={`/proyectos/${p.slug}`} style={`--f:${p.color.fondo}`} draggable="false"><Marco slug={p.slug} alt={`${p.nombre} en uso`} /><span>{p.nombre}</span></a>
+      </li>
+    ))}
+  </ul>
+  <div class="rueda__mandos">
+    <button type="button" data-gira="-1" aria-label="Sistema anterior">←</button>
+    <button type="button" class="freno mono" data-pausa aria-label="Frenar la rueda"><i aria-hidden="true"></i><span aria-hidden="true"><span data-cual>1</span> / {n}</span></button>
+    <button type="button" data-gira="1" aria-label="Sistema siguiente">→</button>
+  </div>
+  <p class="solo-lector" aria-live="polite" data-dice></p>
+</div>
+<noscript><style is:inline>.rueda ul{display:flex!important;overflow-x:auto;gap:18px;padding-inline:var(--margen)}.rueda li{transform:none!important;opacity:1!important;flex:none}.rueda__mandos{display:none!important}</style></noscript>
+<script>import '../scripts/rueda.js';</script>
+
+<style>
+  .rueda { margin-top: clamp(26px, 5vh, 54px); padding-block: 8px clamp(28px, 5vh, 52px); --ancho-carta: clamp(258px, 40vw, 640px); }
+  .rueda ul { display: grid; justify-content: center; perspective: 1500px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .rueda.girando ul { cursor: grabbing; }
+  .rueda li { grid-area: 1 / 1; width: var(--ancho-carta); transform: translateX(calc(var(--d) * 90%)) translateZ(calc(var(--l) * -170px)) rotateY(calc(var(--d) * -24deg)); opacity: clamp(0, (2.5 - var(--l)) * 2.4, 1); z-index: calc(10 - var(--l)); will-change: transform; }
+  .rueda a { display: block; text-decoration: none; font-weight: 650; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
+  .rueda.girando a { pointer-events: none; }
+  .rueda :global(video) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--f); box-shadow: 0 26px 60px -22px #0008; pointer-events: none; }
+  .rueda a span { display: block; padding-top: 12px; font-size: clamp(1.1rem, 1.6vw, 1.45rem); font-stretch: 88%; opacity: clamp(.45, 1.25 - var(--l), 1); }
+  .rueda li.centro a:hover span { text-decoration: underline; text-decoration-thickness: 2px; }
+  .rueda__mandos { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 18px; }
+  .rueda__mandos button { width: 52px; height: 52px; border: 1.5px solid currentColor; background: none; font-size: 1.25rem; line-height: 1; transition: background-color .2s, color .2s; }
+  .rueda__mandos button:hover { background: var(--tinta); color: var(--papel); } .rueda__mandos button:active { background: var(--senal); border-color: var(--senal); color: var(--sobre-senal); }
+  .rueda__mandos .freno { width: auto; min-width: 104px; display: flex; align-items: center; justify-content: center; gap: 12px; border-color: transparent; font-size: .95rem; font-variant-numeric: tabular-nums; }
+  .freno i { width: 11px; height: 14px; background: currentColor; clip-path: polygon(0 0, 36% 0, 36% 100%, 0 100%, 0 0, 64% 0, 100% 0, 100% 100%, 64% 100%, 64% 0); } .freno.frenada i { clip-path: polygon(0 0, 100% 50%, 0 100%); }
+</style>

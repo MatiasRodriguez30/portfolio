@@ -129,7 +129,7 @@ export const proyectos = [
     texto: 'Otros sistemas le delegan el registro, el inicio de sesión y la recuperación de la clave. Cada uno tiene su propia llave, sus roles y sus permisos. P.A.L.A. entra por acá.',
     equipo: 'En equipo con Gabriel Villalobos, Laureano Rojas y Camila Villareal.',
     stack: ['Java 17', 'Spring Security', 'BCrypt', 'JWT', 'Next.js'],
-    color: { fondo: '#050505', tinta: '#f4f4f4', marca: '#10b981', sobre: '#00150d' },
+    color: { fondo: '#050505', tinta: '#f4f4f4', marca: '#10b981', sobre: '#00150d' }, portadaOscura: true,
     enlaces: [{ t: 'Abrir el panel', u: 'https://seguridad.matidevs.site', k: 'demo' }, { t: 'Backend', u: 'https://github.com/MatiasRodriguez30/SubsistemaSeguridadPALA', k: 'codigo' }, { t: 'Frontend', u: 'https://github.com/MatiasRodriguez30/SubsistemaSeguridadPALAFront', k: 'codigo' }],
     grupos: [
       { t: 'Entrar', f: [

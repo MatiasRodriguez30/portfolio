@@ -2,6 +2,7 @@
 import Base from '../plantillas/Base.astro';
 import Marco from '../componentes/Marco.astro';
 import Numeros from '../componentes/Numeros.astro';
+import Rueda from '../componentes/Rueda.astro';
 import Infra from '../componentes/Infra.astro';
 import { proyectos } from '../datos/proyectos.js';
 const letras = (t) => [...t];
@@ -27,9 +28,7 @@ const quien = { '@context': 'https://schema.org', '@type': 'Person', name: 'Mat√
         </div>
       </div>
     </div>
-    <div class="cinta" aria-label="Los sistemas funcionando">
-      <ul>{proyectos.map((p) => <li><a href={`/proyectos/${p.slug}`} style={`--f:${p.color.fondo}`}><Marco slug={p.slug} alt={`${p.nombre} en uso`} /><span>{p.nombre}</span></a></li>)}</ul>
-    </div>
+    <Rueda proyectos={proyectos} />
   </section>
 
   <section id="proyectos" data-seccion="proyectos">
@@ -124,14 +123,7 @@ const quien = { '@context': 'https://schema.org', '@type': 'Person', name: 'Mat√
   .portada__pie { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px 48px; align-items: end; margin-top: clamp(20px, 3vh, 36px); }
   .portada__pie p { font-size: clamp(1.1rem, 1.5vw, 1.35rem); line-height: 1.45; max-width: 46ch; }
   .portada__acciones { display: flex; flex-wrap: wrap; gap: 12px; }
-  .cinta { margin-top: clamp(28px, 5vh, 56px); padding-block: 10px 40px; }
-  .cinta ul { display: flex; gap: 18px; padding-left: var(--margen); width: max-content; }
-  .cinta li { width: clamp(250px, 33vw, 540px); }
-  .cinta a { display: block; text-decoration: none; font-weight: 650; }
-  .cinta :global(video) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--f); }
-  .cinta a span { display: block; padding-top: 10px; }
-  .cinta a:hover span { text-decoration: underline; }
-  @media (max-width: 820px) { .portada__pie { grid-template-columns: 1fr; } .cinta { overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: var(--margen); scrollbar-width: none; } .cinta li { scroll-snap-align: start; } }
+  @media (max-width: 820px) { .portada__pie { grid-template-columns: 1fr; } }
 
   .proyectos__entrada { padding-top: clamp(70px, 10vw, 130px); }
   .capitulo { background: var(--fondo); color: var(--tinta); overflow: clip; display: flex; flex-direction: column; }
@@ -156,12 +148,10 @@ const quien = { '@context': 'https://schema.org', '@type': 'Person', name: 'Mat√
 
   @keyframes desfilar { to { transform: translateX(-50%); } }
   @keyframes levantar { from { transform: perspective(1400px) translateY(120px) rotateX(24deg) scale(.84); } to { transform: perspective(1400px); } }
-  @keyframes correr { from { transform: translateX(0); } to { transform: translateX(-38%); } }
   @media (prefers-reduced-motion: no-preference) {
     .desfile div { animation: desfilar 46s linear infinite; } .capitulo:hover .desfile div { animation-play-state: paused; }
     @supports (animation-timeline: view()) {
       .capitulo__marco :global(video) { animation: levantar linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; transform-origin: 50% 100%; }
-      @media (min-width: 821px) { .cinta { rotate: -1.6deg; margin-inline: -20px; } .cinta ul { animation: correr linear both; animation-timeline: scroll(root); animation-range: 0 110vh; } }
     }
     @media (min-width: 1000px) and (min-height: 720px) { .capitulo { position: sticky; top: var(--barra); min-height: calc(100svh - var(--barra)); } }
   }

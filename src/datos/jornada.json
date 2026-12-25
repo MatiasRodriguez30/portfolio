@@ -1,0 +1,74 @@
+[
+ {
+  "s": 0,
+  "que": "Mira cómo está el negocio",
+  "h": "estado_del_negocio",
+  "d": ""
+ },
+ {
+  "s": 3,
+  "que": "Suma las ventas de ayer",
+  "h": "listar_ventas",
+  "d": "desde: ayer, hasta: ayer"
+ },
+ {
+  "s": 3,
+  "que": "Busca lo que pidió el cliente, así escrito",
+  "h": "buscar_productos",
+  "d": "texto: mchi castrado"
+ },
+ {
+  "s": 6,
+  "que": "Prueba con la primera palabra",
+  "h": "buscar_productos",
+  "d": "texto: mchi"
+ },
+ {
+  "s": 6,
+  "que": "Prueba con la segunda y lo encuentra",
+  "h": "buscar_productos",
+  "d": "texto: castrado"
+ },
+ {
+  "s": 9,
+  "que": "Arma el total con el descuento",
+  "h": "cotizar_venta",
+  "d": "2 bolsas de 10 kg y $5.000 suelto, descuento: 3000"
+ },
+ {
+  "s": 9,
+  "que": "Busca al cliente por DNI",
+  "h": "buscar_clientes",
+  "d": "texto: 22222323"
+ },
+ {
+  "s": 13,
+  "que": "Cobra",
+  "h": "registrar_venta",
+  "d": "2 bolsas de 10 kg y $5.000 suelto, medio_pago: Efectivo, total_esperado: 130600, descuento: 3000, dni_cliente: 22222323"
+ },
+ {
+  "s": 13,
+  "que": "Anota al cliente nuevo",
+  "h": "guardar_cliente",
+  "d": "dni: 31222333, nombre: Marcos Peralta"
+ },
+ {
+  "s": 17,
+  "que": "Retira la plata del flete",
+  "h": "mover_caja",
+  "d": "tipo: retiro, monto: 8500, motivo: pago de flete"
+ },
+ {
+  "s": 17,
+  "que": "Simula el aumento sin guardarlo",
+  "h": "aumentar_precios",
+  "d": "porcentaje: 8, redondeo: 50, todo_el_catalogo: true, confirmar: false"
+ },
+ {
+  "s": 19,
+  "que": "Anula la venta y devuelve el stock",
+  "h": "anular_venta",
+  "d": "nro_venta: 758, motivo: Error de venta, la clienta se arrepintió, confirmar: true"
+ }
+]

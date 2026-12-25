@@ -1,0 +1,12 @@
+---
+import Base from '../plantillas/Base.astro';
+import { proyectos } from '../datos/proyectos.js';
+---
+<Base titulo="Esa página no está | Matías Rodríguez" descripcion="La dirección no existe." ruta="/404">
+  <section class="caja seccion">
+    <h1 class="titulo">Esa página no está</h1>
+    <p>La dirección cambió o tiene un error. Capaz buscabas uno de estos:</p>
+    <ul>{proyectos.map((p) => <li><a href={`/proyectos/${p.slug}`}>{p.nombre}</a></li>)}<li><a href="/">Ir al inicio</a></li></ul>
+  </section>
+</Base>
+<style>p { margin-block: 26px 12px; font-size: 1.15rem; } li a { display: inline-block; padding-block: 8px; font-size: 1.15rem; font-weight: 600; }</style>

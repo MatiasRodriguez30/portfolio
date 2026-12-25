@@ -1,0 +1,43 @@
+---
+// Por dónde pasa un pedido. Los puntos que viajan son decorativos; el recorrido es el real.
+const casa = ['P.A.L.A.', 'Seguridad', 'Qué Puedo Cursar', 'POS Takana', 'StartMed', 'Esta página'];
+---
+<div class="viaje" data-grafico>
+  <div class="nodo"><b>Tu navegador</b><span>PC o celular</span></div>
+  <div class="tramo" aria-hidden="true"><i></i><i></i></div>
+  <div class="nodo"><b>Cloudflare</b><span>Un túnel: el servidor no abre puertos a internet</span></div>
+  <div class="tramo" aria-hidden="true"><i></i><i></i></div>
+  <div class="nodo nodo--casa">
+    <b>Un servidor en casa</b><span>Una notebook con Docker Compose</span>
+    <ul>{casa.map((c, i) => <li style={`--i:${i}`}>{c}</li>)}</ul>
+  </div>
+  <div class="tramo" aria-hidden="true"><i></i></div>
+  <div class="nodo"><b>Telegram</b><span>Me avisa si algo se cae</span></div>
+</div>
+<ul class="hechos">
+  <li><b>Vercel</b> sirve los frentes.</li>
+  <li><b>Un despertador</b> prende cada backend con el primer pedido y lo apaga si nadie lo usa.</li>
+  <li><b>GitHub Actions</b> corre lint, pruebas, build y búsqueda de secretos en cada pedido de cambio.</li>
+  <li><b>Un cambio en <code>main</code></b> se despliega solo.</li>
+</ul>
+<style>
+  .viaje { display: grid; grid-template-columns: auto minmax(40px, 1fr) minmax(150px, 220px) minmax(40px, 1fr) minmax(230px, 1.5fr) minmax(40px, 1fr) auto; align-items: center; }
+  .nodo { border: 1.5px solid var(--tinta); padding: 16px 18px; background: var(--papel); }
+  .nodo b { display: block; font-size: 1.1rem; font-stretch: 90%; } .nodo span { color: var(--suave); font-size: .92rem; line-height: 1.4; display: block; }
+  .nodo--casa { background: var(--tinta); color: var(--papel); padding: 24px; } .nodo--casa b { font-size: 1.5rem; } .nodo--casa span { color: inherit; opacity: .75; }
+  .nodo--casa ul { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+  .nodo--casa li { font: 500 .82rem var(--mono); display: flex; align-items: center; gap: 9px; }
+  .nodo--casa li::before { content: ''; width: 8px; height: 8px; background: #38c172; border-radius: 50%; flex: none; }
+  .tramo { position: relative; height: 1.5px; background: var(--tinta); }
+  .tramo i { position: absolute; top: -4.5px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--senal); opacity: 0; }
+  .hechos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 32px; margin-top: 44px; font-size: .98rem; }
+  @keyframes ir { 0% { left: 0; opacity: 0; } 12%, 88% { opacity: 1; } 100% { left: calc(100% - 10px); opacity: 0; } }
+  @keyframes bajar { 0% { top: 0; opacity: 0; } 12%, 88% { opacity: 1; } 100% { top: calc(100% - 10px); opacity: 0; } }
+  @keyframes latir { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: no-preference) { .tramo i { animation: ir 2.4s cubic-bezier(.5, 0, .4, 1) infinite; } .tramo i + i { animation-direction: reverse; animation-delay: 1.2s; } .nodo--casa li::before { animation: latir 2.6s ease-in-out calc(var(--i) * .37s) infinite; } }
+  @media (max-width: 1000px) {
+    .viaje { grid-template-columns: 1fr; max-width: 460px; } .tramo { width: 1.5px; height: 46px; margin-left: 34px; } .tramo i { left: -4.5px; top: 0; animation-name: bajar !important; }
+    .hechos { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 520px) { .hechos { grid-template-columns: 1fr; } .nodo--casa ul { grid-template-columns: 1fr; } }
+</style>

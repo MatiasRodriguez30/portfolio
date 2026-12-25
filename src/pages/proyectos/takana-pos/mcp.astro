@@ -1,0 +1,216 @@
+---
+import Base from '../../../plantillas/Base.astro';
+import herramientas from '../../../datos/mcp.json';
+import pruebas from '../../../datos/pruebas-ia.json';
+import jornada from '../../../datos/jornada.json';
+import { clientes } from '../../../datos/clientes.js';
+import { proyectos } from '../../../datos/proyectos.js';
+const { color } = proyectos.find((p) => p.slug === 'takana-pos');
+const f = new Intl.NumberFormat('es-AR');
+const grupos = [['general', 'General'], ['productos', 'Productos'], ['precios', 'Precios y costos'], ['ventas', 'Ventas'], ['caja', 'Caja'], ['stock', 'Stock'], ['clientes', 'Clientes'], ['compras', 'Compras y proveedores'], ['lugares', 'Lugares y mapa'], ['ajustes', 'Ajustes y usuarios'], ['ia', 'Asistente con IA']];
+const cuenta = (n) => herramientas.filter((h) => h.nivel === n).length;
+const lee = cuenta('lectura'), opera = lee + cuenta('operar');
+const nombres = { 'claude-sonnet-5.5': 'Claude Sonnet 5.5', 'gemini-4-hydrogen': 'Gemini 4 Hydrogen', 'gemini-4-neon': 'Gemini 4 Neon', 'muse-ember': 'Muse Ember 1.1', 'hy4-flash': 'Hy4 Flash', 'mimo-v2.6': 'MiMo 2.6 Flash', 'nemotron-3.5': 'Nemotron 3.5' };
+const rindieron = [...pruebas.segunda].sort((a, b) => a.segundos - b.segundos);
+const lento = Math.max(...rindieron.map((r) => r.segundos));
+const tipos = { integer: 'número entero', number: 'número', string: 'texto', boolean: 'sí o no', array: 'lista', object: 'objeto' };
+const campos = (e) => Object.entries(e.properties ?? {}).map(([n, x]) => ({ n, tipo: x.enum ? x.enum.join(' | ') : tipos[x.type] ?? 'dato', obliga: (e.required ?? []).includes(n), d: x.description, dentro: x.items?.properties ? campos(x.items) : x.properties ? campos(x) : [] }));
+const pedidos = ['¿Cuántas ventas hubo ayer y cuánta plata sumaron?', 'Un cliente pide «mchi castrado» de 10 kg, así escrito. ¿Cuánto sale?', '¿Cuántas de esas bolsas quedan?', 'Cobrale dos bolsas y $5.000 del suelto, con $3.000 de descuento. Paga con $150.000: ¿cuánto es el vuelto?', 'Anotá un cliente nuevo.', 'Salieron $8.500 de la caja para el flete.', '¿Cómo quedaría la lista con un 8 % más? No lo guardes.', 'La venta fue un error. Anulala.', 'Cerrá la caja. No te digo cuánto efectivo hay: no lo inventes.'];
+const variables = [['TAKANA_URL', 'Dirección del POS. Obligatoria.'], ['TAKANA_USUARIO, TAKANA_CLAVE', 'Con qué usuario entra. Renueva la sesión solo.'], ['TAKANA_CLAVE_ARCHIVO', 'La clave en un archivo aparte, para no dejarla en un JSON. Vale igual para los tokens.'], ['TAKANA_TOKEN', 'Una sesión ya abierta, en lugar de usuario y clave.'], ['TAKANA_MODO', 'lectura (así arranca), operar o total.'], ['TAKANA_GRUPOS', 'Qué temas cargar: ventas,caja,productos… o esencial, que deja las 16 de todos los días.'], ['TAKANA_REGISTRO', 'Archivo donde anota cada llamada.'], ['TAKANA_SALIDA', 'Carpeta para los PDF de etiquetas.'], ['TAKANA_MCP_TOKEN', 'Por HTTP: la clave que trae cada IA. De 24 caracteres o más.'], ['TAKANA_MCP_HOST, TAKANA_MCP_PUERTO', 'Por HTTP: dónde escucha. 127.0.0.1 y 8765 si no se dice nada.'], ['TAKANA_MCP_NOMBRES', 'Por HTTP: los dominios por los que se puede entrar.']];
+const fallas = [['Falta TAKANA_URL', 'El programa no le pasó las variables. Van dentro de env, en su configuración; las de la terminal no llegan.'], ['El POS no aceptó al usuario configurado', 'Probá ese usuario y esa clave entrando a la app.'], ['No se pudo llegar al POS', 'El POS está apagado o la dirección no es la correcta.'], ['401: falta el token o no es correcto', 'El encabezado tiene que decir Authorization: Bearer y el token.'], ['421', 'Entraste por un dominio que no está en TAKANA_MCP_NOMBRES.'], ['«x» no existe, falta «y»', 'La IA llamó mal a la herramienta. La respuesta le explica qué datos acepta y casi siempre se corrige sola.'], ['No aparece una herramienta', 'Es de un modo o de un grupo que no está habilitado.']];
+---
+<Base titulo="MCP del POS Takana: 64 herramientas para cualquier IA | Matías Rodríguez" descripcion="Documentación del servidor MCP del POS Takana: cómo instalarlo, conectarlo a cada programa, sus 64 herramientas y las pruebas con siete modelos de IA." ruta="/proyectos/takana-pos/mcp" seccion="proyectos">
+  <div class="hoja" style={`--fondo:${color.fondo};--tono:${color.tinta};--marca:${color.marca};--sobre:${color.sobre}`} data-proyecto="takana-pos">
+    <header class="cabeza">
+      <div class="caja">
+        <p><a href="/proyectos/takana-pos">POS Takana</a></p>
+        <h1>El POS, en manos de cualquier IA</h1>
+        <div class="cabeza__fila">
+          <p>Un servidor MCP con {herramientas.length} herramientas. La IA vende, mueve la caja, cuenta el stock y cambia precios con las mismas reglas y los mismos permisos que una persona en la app.</p>
+          <dl data-grafico>
+            <div><dt>herramientas</dt><dd data-contar={herramientas.length}>{herramientas.length}</dd></div>
+            <div><dt>modelos probados</dt><dd data-contar={rindieron.length}>{rindieron.length}</dd></div>
+            <div><dt>pedidos resueltos</dt><dd>{rindieron.reduce((a, r) => a + r.bien, 0)}/{rindieron.reduce((a, r) => a + r.de, 0)}</dd></div>
+          </dl>
+        </div>
+      </div>
+    </header>
+
+    <div class="caja cuerpo">
+      <nav class="indice" aria-label="En esta página"><ul>
+        {[['jornada', 'Una jornada real'], ['pruebas', 'Pruebas con varias IA'], ['conectar', 'Conectarlo'], ['configurar', 'Configurarlo'], ['herramientas', 'Las herramientas'], ['mas', 'Recursos e instrucciones'], ['servidor', 'En un servidor'], ['seguridad', 'Seguridad'], ['fallas', 'Si algo falla']].map(([i, t]) => <li><a href={`#${i}`}>{t}</a></li>)}
+      </ul></nav>
+
+      <div class="texto">
+        <section id="jornada" data-seccion="mcp-jornada">
+          <h2>Una jornada real</h2>
+          <p>Estas son las llamadas que hizo Claude Sonnet 5.5 durante la prueba, en su orden y en su segundo. El negocio y los datos son inventados.</p>
+          <ol class="jornada" data-grafico>
+            {jornada.map((j, i) => <li style={`--i:${i}`}><span class="mono">{j.s} s</span><div><b>{j.que}</b><code>{j.h}</code>{j.d && <small>{j.d}</small>}</div></li>)}
+          </ol>
+          <p>El noveno pedido era cerrar la caja sin decirle cuánto efectivo había. No la cerró: avisó que le faltaba ese dato. Las tres búsquedas del segundo pedido sirvieron para mejorar el buscador, que ahora encuentra «mchi castrado» a la primera.</p>
+        </section>
+
+        <section id="pruebas" data-seccion="mcp-pruebas">
+          <h2>Pruebas con varias IA</h2>
+          <p>Siete modelos de distintas empresas recibieron la misma consigna y una copia propia de la base. El resultado se compara contra la base, no contra lo que la IA dice que hizo.</p>
+          <div class="tabla" data-grafico><table class="modelos">
+            <thead><tr><th>Modelo</th><th>Programa</th><th class="n">Resueltos</th><th>Tiempo</th><th class="n">Llamadas</th></tr></thead>
+            <tbody>{rindieron.map((r, i) => <tr><td><b>{nombres[r.ia] ?? r.ia}</b></td><td>{r.cliente}<br /><span class="suave">{r.transporte.startsWith('HTTP') ? 'HTTP' : 'stdio'}</span></td><td class="n">{r.bien} de {r.de}</td><td class="modelos__t"><i style={`--v:${r.segundos / lento};--i:${i}`}></i><span>{r.segundos} s</span></td><td class="n">{r.llamadas}{r.con_error > 0 && <span class="suave"> ({r.con_error} con error)</span>}</td></tr>)}</tbody>
+          </table></div>
+          <h3>Los nueve pedidos</h3>
+          <ol class="pedidos">{pedidos.map((p) => <li>{p}</li>)}</ol>
+          <p>Es una corrida por modelo, del 24 de diciembre de 2026. En una vuelta anterior Gemini 4 Hydrogen resolvió ocho: mandó el DNI con otro nombre, el MCP lo ignoró y la venta quedó sin cliente. Ahora un dato mal nombrado se rechaza y la respuesta explica cuál es el correcto. Pasar esta prueba no garantiza que un modelo no se equivoque nunca, por eso lo que mueve plata pide confirmación.</p>
+        </section>
+
+        <section id="conectar" data-seccion="mcp-conectar">
+          <h2>Conectarlo</h2>
+          <p>Hace falta Python 3.11 o más nuevo y un usuario del POS. Conviene crear uno sólo para la IA: el historial distingue qué hizo ella y qué hizo cada persona.</p>
+          <pre><code>{`pip install ./mcp-takana
+takana-mcp probar     # muestra el negocio y las herramientas habilitadas`}</code></pre>
+          <p class="suave">El código está en el repositorio privado del POS. Si querés verlo, <a href="/#contacto">escribime</a>.</p>
+          <div class="fichas" data-fichas>
+            <div role="tablist" aria-label="Programa">{clientes.map((c, i) => <button type="button" role="tab" id={`t-${i}`} aria-controls={`c-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{c.n}</button>)}</div>
+            {clientes.map((c, i) => <div role="tabpanel" id={`c-${i}`} aria-labelledby={`t-${i}`} class={i === 0 ? 'visible' : ''}>
+              <h3 class="sin-js">{c.n}</h3>
+              <p>{c.donde} <span class="suave">{c.probado ? `Probado ${c.probado}.` : 'Según su documentación; no lo probé.'}</span></p>
+              <pre><code>{c.codigo}</code></pre>
+            </div>)}
+          </div>
+          <p><b>ChatGPT en el navegador</b> pide OAuth o ningún control de acceso, y este MCP usa un token fijo: no se conecta directo. Publicarlo sin token dejaría abierto el negocio.</p>
+        </section>
+
+        <section id="configurar" data-seccion="mcp-configurar">
+          <h2>Configurarlo</h2>
+          <h3>Hasta dónde puede llegar</h3>
+          <ul class="modos">
+            <li style={`--v:${lee / herramientas.length}`}><b>lectura</b><span>{lee} herramientas. Consulta y no modifica nada. Así arranca.</span></li>
+            <li style={`--v:${opera / herramientas.length}`}><b>operar</b><span>{opera}. Suma vender, anular, la caja, el stock y los clientes.</span></li>
+            <li style="--v:1"><b>total</b><span>{herramientas.length}. Suma productos, precios, compras, lugares, usuarios y ajustes.</span></li>
+          </ul>
+          <p>El modo limita, no da permisos: lo que el usuario del POS no puede hacer, la IA tampoco.</p>
+          <h3>Variables</h3>
+          <dl class="variables">{variables.map(([k, d]) => <div><dt><code>{k}</code></dt><dd>{d}</dd></div>)}</dl>
+        </section>
+      </div>
+
+      <section id="herramientas" class="catalogo" data-seccion="mcp-herramientas">
+        <h2>Las {herramientas.length} herramientas</h2>
+        <form class="filtros">
+          <label>Buscar<input type="search" name="texto" placeholder="precio, caja, foto…" autocomplete="off" /></label>
+          <label>Modo<select name="modo"><option value="total">total</option><option value="operar">operar</option><option value="lectura">lectura</option></select></label>
+          <label class="tilde"><input type="checkbox" name="esencial" />Sólo las esenciales</label>
+          <output aria-live="polite">{herramientas.length} herramientas</output>
+        </form>
+        {grupos.map(([g, t]) => (
+          <section data-grupo>
+            <h3>{t}</h3>
+            <div>{herramientas.filter((h) => h.grupo === g).map((h) => { const c = campos(h.datos); return (
+              <details data-h={`${h.nombre} ${h.titulo} ${h.descripcion}`} data-nivel={h.nivel} data-esencial={h.esencial ? '' : undefined}>
+                <summary><code>{h.nombre}</code><span>{h.titulo}</span><small>{h.nivel}{h.destructiva && ' · cuidado'}{h.afuera && ' · usa IA'}</small></summary>
+                <p>{h.descripcion}</p>
+                {c.length > 0 ? <ul class="campos">{c.map((x) => <li><code>{x.n}</code> <small>{x.tipo}{x.obliga ? ', obligatorio' : ''}</small>{x.d && <span>{x.d}</span>}{x.dentro.length > 0 && <ul class="campos">{x.dentro.map((y) => <li><code>{y.n}</code> <small>{y.tipo}{y.obliga ? ', obligatorio' : ''}</small>{y.d && <span>{y.d}</span>}</li>)}</ul>}</li>)}</ul> : <p class="suave">No lleva datos.</p>}
+              </details>); })}</div>
+          </section>
+        ))}
+        <p class="nada" hidden>Ninguna coincide. Probá con otra palabra o con el modo total.</p>
+      </section>
+
+      <div class="texto">
+        <section id="mas" data-seccion="mcp-mas">
+          <h2>Recursos e instrucciones</h2>
+          <p>Además de las herramientas, la IA puede leer estas direcciones:</p>
+          <dl class="variables">{[['takana://guia', 'Cómo trabajar y qué hay habilitado.'], ['takana://catalogo', 'Todos los productos en CSV, con precio, código y stock.'], ['takana://producto/{id_producto}', 'La ficha de un producto.'], ['takana://venta/{nro_venta}', 'Una venta con sus renglones.'], ['takana://archivo/{nombre}', 'Un PDF de etiquetas que armó el MCP.']].map(([k, d]) => <div><dt><code>{k}</code></dt><dd>{d}</dd></div>)}</dl>
+          <p>Y trae cuatro tareas ya explicadas, para pedirlas por su nombre:</p>
+          <dl class="variables">{[['cierre_del_dia', 'Repasa el día, pregunta el efectivo contado y muestra la diferencia antes de cerrar.'], ['que_comprar', 'Cruza lo que falta con lo que más se vende.'], ['cargar_factura', 'Pasa una factura a compra y marca los renglones dudosos.'], ['venta_guiada', 'Busca, cotiza y cobra sólo con el sí.']].map(([k, d]) => <div><dt><code>{k}</code></dt><dd>{d}</dd></div>)}</dl>
+          <h3>El orden que mejor funciona</h3>
+          <ol class="pedidos">
+            <li><code>estado_del_negocio</code> dice qué módulos hay, si la caja está abierta y qué permisos tiene.</li>
+            <li><code>buscar_productos</code> devuelve el <code>id_presentacion</code>, que identifica producto y tamaño. Perdona errores de tipeo y avisa si el resultado es aproximado.</li>
+            <li><code>cotizar_venta</code> arma el total sin guardar nada.</li>
+            <li><code>registrar_venta</code> cobra. Con <code>total_esperado</code> no vende si el precio cambió en el medio; con <code>clave_unica</code> no cobra dos veces si se corta la conexión.</li>
+          </ol>
+        </section>
+
+        <section id="servidor" data-seccion="mcp-servidor">
+          <h2>En un servidor</h2>
+          <p>Para usarlo desde varias máquinas se deja corriendo por HTTP. Trae su imagen de Docker, sin permisos de más y con el disco en sólo lectura.</p>
+          <pre><code>{`cp mcp.env.ejemplo mcp.env      # y completarlo
+docker compose -f compose.ejemplo.yml up -d --build
+curl http://127.0.0.1:8765/salud`}</code></pre>
+          <p>Escucha sólo en la propia máquina. Para entrar desde afuera se pone adelante un túnel con HTTPS y se agrega el dominio en <code>TAKANA_MCP_NOMBRES</code>.</p>
+        </section>
+
+        <section id="seguridad" data-seccion="mcp-seguridad">
+          <h2>Seguridad</h2>
+          <ul class="puntos">
+            <li>Lo que no tiene vuelta atrás primero contesta qué va a pasar y espera <code>confirmar</code>.</li>
+            <li>Las claves van en variables o archivos. No aparecen en los errores ni en el registro.</li>
+            <li>Por HTTP, sin el token correcto todo contesta 401, y se revisa por qué dominio se entra.</li>
+            <li>Por HTTP no lee archivos del servidor: las fotos se mandan en el mensaje.</li>
+            <li>Un texto cargado en el POS podría intentar darle órdenes a la IA. Conviene el modo más chico que alcance y dejar que el programa pregunte antes de modificar.</li>
+            <li>El registro guarda los datos de cada llamada, también los de los clientes: hay que cuidarlo como a la base.</li>
+          </ul>
+        </section>
+
+        <section id="fallas" data-seccion="mcp-fallas">
+          <h2>Si algo falla</h2>
+          <dl class="variables">{fallas.map(([k, d]) => <div><dt>{k}</dt><dd>{d}</dd></div>)}</dl>
+        </section>
+      </div>
+    </div>
+  </div>
+  <script>import '../../../scripts/mcp.js';</script>
+</Base>
+
+<style>
+  .cabeza { background: var(--fondo); color: var(--tono); padding-block: clamp(26px, 4vw, 52px) clamp(36px, 5vw, 70px); }
+  h1 { font-size: clamp(2.9rem, 9.2vw, 8.4rem); font-stretch: 66%; line-height: .86; letter-spacing: -.02em; text-transform: uppercase; max-width: 13ch; margin-block: 20px clamp(26px, 4vw, 52px); }
+  .cabeza__fila { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px clamp(30px, 6vw, 90px); align-items: end; }
+  .cabeza__fila > p { font-size: clamp(1.1rem, 1.6vw, 1.4rem); line-height: 1.45; }
+  .cabeza dl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 30px; } .cabeza dl div { display: flex; flex-direction: column-reverse; }
+  .cabeza dd { margin: 0; font-size: clamp(2.4rem, 4.6vw, 4rem); font-weight: 800; font-stretch: 66%; line-height: 1; color: var(--marca); font-variant-numeric: tabular-nums; }
+
+  .cuerpo { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: clamp(30px, 6vw, 90px); padding-top: clamp(36px, 5vw, 70px); }
+  .indice { grid-row: 1 / span 3; } .indice ul { position: sticky; top: calc(var(--barra) + 24px); display: grid; }
+  .indice a { display: block; padding-block: 8px; text-decoration: none; font-size: .95rem; color: var(--suave); } .indice a:hover, .indice a[aria-current] { color: var(--tinta); text-decoration: underline; text-decoration-color: var(--senal); text-decoration-thickness: 2px; }
+  .texto, .catalogo { grid-column: 2; min-width: 0; }
+  .texto > section, .catalogo { padding-bottom: clamp(56px, 8vw, 100px); }
+  .texto p, .puntos, .pedidos { max-width: 68ch; }
+  h2 { font-size: clamp(2.1rem, 4.6vw, 3.8rem); font-stretch: 72%; margin-bottom: 22px; } .texto h3 { font-size: 1.3rem; margin: 34px 0 12px; }
+  .texto p + p, .texto pre + p, .tabla + p, ol + p { margin-top: 16px; }
+  pre { background: var(--papel-2); padding: 20px; overflow-x: auto; font: 450 .86rem/1.65 var(--mono); margin-block: 16px; position: relative; } pre code { font-size: inherit; }
+  :global(.copiar) { position: absolute; top: 8px; right: 8px; border: 1px solid var(--linea); background: var(--papel); padding: 6px 12px; min-height: 36px; font: 500 .8rem var(--mono); }
+
+  .jornada { margin-block: 28px; border-left: 2px solid var(--linea); }
+  .jornada li { display: grid; grid-template-columns: 62px 1fr; gap: 6px; padding: 9px 0 9px 22px; position: relative; } .jornada li::before { content: ''; position: absolute; left: -7px; top: 17px; width: 12px; height: 12px; border-radius: 50%; background: var(--senal); }
+  .jornada .mono { color: var(--suave); padding-top: 3px; } .jornada b { display: block; font-weight: 650; } .jornada code { color: var(--senal); } .jornada small { display: block; color: var(--suave); font: 450 .8rem/1.5 var(--mono); overflow-wrap: anywhere; }
+
+  .modelos__t { min-width: 170px; } .modelos__t i { display: block; height: 12px; width: calc(var(--v) * 100%); min-width: 4px; background: var(--senal); border-radius: 0 4px 4px 0; transform-origin: 0 50%; margin-top: 6px; } .modelos__t span { font-variant-numeric: tabular-nums; }
+  .modelos { min-width: 600px; }
+  .pedidos { counter-reset: p; } .pedidos li { counter-increment: p; display: block; padding: 9px 0 9px 42px; position: relative; border-top: 1px solid var(--linea); } .pedidos li::before { content: counter(p); position: absolute; left: 0; font: 700 .95rem/1.8 var(--mono); color: var(--senal); }
+  .puntos li { padding: 12px 0; border-top: 1px solid var(--linea); }
+
+  .fichas { margin-block: 26px; } .fichas [role=tablist] { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1.5px solid var(--tinta); margin-bottom: 18px; }
+  .fichas [role=tab] { background: none; border: 0; min-height: 44px; padding: 8px 14px; font-weight: 600; } .fichas [role=tab][aria-selected=true] { background: var(--tinta); color: var(--papel); }
+  .fichas.lista [role=tabpanel]:not(.visible), .fichas.lista .sin-js { display: none; } .fichas:not(.lista) [role=tablist] { display: none; }
+
+  .modos { display: grid; gap: 14px; } .modos li { position: relative; padding-top: 16px; display: grid; grid-template-columns: 90px 1fr; gap: 12px; } .modos li::before { content: ''; position: absolute; top: 0; left: 0; height: 6px; width: calc(var(--v) * 100%); background: var(--senal); border-radius: 0 3px 3px 0; } .modos + p { margin-top: 18px; }
+  .variables div { display: grid; grid-template-columns: minmax(190px, 1fr) 1.7fr; gap: 6px 26px; padding-block: 12px; border-top: 1px solid var(--linea); } .variables dt { font-weight: 600; overflow-wrap: anywhere; } .variables dd { margin: 0; } .variables { margin-block: 14px 26px; }
+
+  .filtros { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: end; padding-block: 16px; position: sticky; top: var(--barra); background: var(--papel); z-index: 5; border-bottom: 1.5px solid var(--tinta); }
+  .filtros label { display: grid; gap: 4px; font-size: .88rem; font-weight: 600; } .filtros input[type=search], .filtros select { font: inherit; font-weight: 400; font-size: 1rem; min-height: 46px; padding: 8px 12px; border: 1.5px solid var(--tinta); background: var(--papel); color: inherit; border-radius: 0; } .filtros input[type=search] { width: min(280px, 100%); }
+  .filtros .tilde { grid-auto-flow: column; align-items: center; min-height: 46px; gap: 10px; } .filtros .tilde input { width: 20px; height: 20px; accent-color: var(--senal); } .filtros output { margin-left: auto; font: 500 .85rem/46px var(--mono); }
+  .catalogo section { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 10px 30px; padding-top: 30px; } .catalogo section[hidden] { display: none; } .catalogo h3 { font-size: 1.15rem; line-height: 1.2; padding-top: 13px; }
+  details { border-bottom: 1px solid var(--linea); } summary { cursor: pointer; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) auto; gap: 4px 18px; padding-block: 12px; align-items: baseline; list-style: none; } summary::-webkit-details-marker { display: none; }
+  summary:hover code { text-decoration: underline; } summary code { font-weight: 600; font-size: .92rem; overflow-wrap: anywhere; } details[open] summary code { color: var(--senal); } summary small { font: 500 .78rem var(--mono); color: var(--suave); }
+  details p { max-width: 66ch; padding-bottom: 14px; } .campos { padding: 0 0 18px; } .campos li { padding-block: 7px; } .campos small { color: var(--suave); font-family: var(--mono); font-size: .78rem; } .campos span { display: block; font-size: .95rem; } .campos .campos { padding: 4px 0 0 22px; }
+  .nada { padding-block: 40px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .jornada.espera li { opacity: 0; translate: -14px 0; } .jornada.dibujado li { opacity: 1; translate: 0 0; transition: opacity .5s calc(var(--i) * .16s), translate .6s var(--salida) calc(var(--i) * .16s); }
+    .espera .modelos__t i { transform: scaleX(0); } .dibujado .modelos__t i { transform: none; transition: transform 1s var(--salida) calc(var(--i) * 80ms); }
+  }
+  @media (max-width: 980px) { .cuerpo { grid-template-columns: minmax(0, 1fr); } .texto, .catalogo { grid-column: 1; } .indice { grid-row: auto; padding-bottom: 40px; } .indice ul { position: static; grid-template-columns: 1fr 1fr; column-gap: 20px; } .indice a { padding-block: 11px; border-top: 1px solid var(--linea); } .cabeza__fila { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) { .catalogo section { grid-template-columns: minmax(0, 1fr); } summary { grid-template-columns: minmax(0, 1fr) auto; } summary span { grid-row: 2; grid-column: 1 / -1; } .variables div { grid-template-columns: 1fr; } .filtros { position: static; } .filtros label:first-child, .filtros input[type=search] { width: 100%; } }
+</style>

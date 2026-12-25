@@ -1,0 +1,2210 @@
+[
+ {
+  "nombre": "guardar_en_lista",
+  "titulo": "Guardar en una lista",
+  "grupo": "ajustes",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Crea o renombra una categoría, un tipo de presentación o un medio de pago. No repite nombres.",
+  "datos": {
+   "properties": {
+    "lista": {
+     "description": "Qué lista.",
+     "enum": [
+      "categoria",
+      "presentacion",
+      "medio_de_pago"
+     ],
+     "type": "string"
+    },
+    "nombre": {
+     "description": "Nombre nuevo.",
+     "maxLength": 100,
+     "minLength": 1,
+     "type": "string"
+    },
+    "cod": {
+     "type": "integer",
+     "description": "Para cambiar uno que existe. Sin esto se crea."
+    },
+    "por_defecto": {
+     "type": "boolean",
+     "description": "Medio de pago: el que viene elegido al cobrar."
+    },
+    "es_efectivo": {
+     "type": "boolean",
+     "description": "Medio de pago: si entra al cajón."
+    },
+    "lleva_codigo_interno": {
+     "type": "boolean",
+     "description": "Presentación: inventarle código de barras a los productos que la usen."
+    }
+   },
+   "required": [
+    "lista",
+    "nombre"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "dar_de_baja_de_lista",
+  "titulo": "Dar de baja de una lista",
+  "grupo": "ajustes",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": true,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Deja de usar una categoría, un tipo de presentación o un medio de pago. Lo ya vendido no cambia.",
+  "datos": {
+   "properties": {
+    "lista": {
+     "description": "Qué lista.",
+     "enum": [
+      "categoria",
+      "presentacion",
+      "medio_de_pago"
+     ],
+     "type": "string"
+    },
+    "cod": {
+     "description": "Código que devuelve listar_catalogos.",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "confirmar": {
+     "default": false,
+     "description": "Dejalo en false para ver qué va a pasar sin tocar nada. Poné true sólo cuando la persona dijo que sí.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "lista",
+    "cod"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "ver_modulos",
+  "titulo": "Ver los módulos",
+  "grupo": "ajustes",
+  "nivel": "lectura",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Las partes del POS que se prenden y apagan (stock, caja, costos, compras, lugares…), para qué sirve cada una y si está prendida.",
+  "datos": {
+   "properties": {},
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "cambiar_modulo",
+  "titulo": "Prender o apagar un módulo",
+  "grupo": "ajustes",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": true,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Prende o apaga una parte del POS para todos los usuarios. Al prender se prenden los que necesita; al apagar, los que dependen de él. Los datos no se borran.",
+  "datos": {
+   "properties": {
+    "modulo": {
+     "description": "Clave o nombre, como aparece en ver_modulos.",
+     "type": "string"
+    },
+    "activo": {
+     "description": "true prende, false apaga.",
+     "type": "boolean"
+    },
+    "confirmar": {
+     "default": false,
+     "description": "Dejalo en false para ver qué va a pasar sin tocar nada. Poné true sólo cuando la persona dijo que sí.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "modulo",
+    "activo"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "ver_comprobante",
+  "titulo": "Ver el comprobante",
+  "grupo": "ajustes",
+  "nivel": "lectura",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Los datos que salen en el comprobante de venta: nombre, dirección, teléfono, redes, mensaje y cómo figura cada vendedor.",
+  "datos": {
+   "properties": {},
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "guardar_comprobante",
+  "titulo": "Cambiar el comprobante",
+  "grupo": "ajustes",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": true,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Cambia lo que dice el comprobante de venta. Lo que no mandes queda igual.",
+  "datos": {
+   "properties": {
+    "nombre": {
+     "maxLength": 40,
+     "type": "string",
+     "description": "Nombre del negocio."
+    },
+    "direccion": {
+     "maxLength": 80,
+     "type": "string",
+     "description": "Dirección."
+    },
+    "telefono": {
+     "maxLength": 40,
+     "type": "string",
+     "description": "Teléfono."
+    },
+    "redes": {
+     "maxLength": 80,
+     "type": "string",
+     "description": "Redes."
+    },
+    "mensaje": {
+     "maxLength": 200,
+     "type": "string",
+     "description": "Mensaje del pie."
+    }
+   },
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "ver_caja",
+  "titulo": "Ver la caja",
+  "grupo": "caja",
+  "nivel": "lectura",
+  "esencial": true,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "La caja abierta ahora: con cuánto se abrió, ventas por medio de pago, ingresos, retiros y cuánto efectivo tendría que haber.",
+  "datos": {
+   "properties": {},
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "abrir_caja",
+  "titulo": "Abrir la caja",
+  "grupo": "caja",
+  "nivel": "operar",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Abre el turno de caja con el cambio que hay en el cajón. Sólo puede haber una caja abierta.",
+  "datos": {
+   "properties": {
+    "monto_inicial": {
+     "description": "Efectivo con el que arranca el turno.",
+     "minimum": 0,
+     "type": "number"
+    }
+   },
+   "required": [
+    "monto_inicial"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "mover_caja",
+  "titulo": "Anotar plata que entra o sale",
+  "grupo": "caja",
+  "nivel": "operar",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Anota efectivo que entra o sale de la caja sin ser una venta (pagar un flete, llevar plata al banco, sumar cambio).",
+  "datos": {
+   "properties": {
+    "tipo": {
+     "description": "ingreso = entra efectivo; retiro = sale.",
+     "enum": [
+      "ingreso",
+      "retiro"
+     ],
+     "type": "string"
+    },
+    "monto": {
+     "description": "Pesos, siempre en positivo.",
+     "type": "number"
+    },
+    "motivo": {
+     "description": "Para qué fue: «pago de flete», «cambio»…",
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "tipo",
+    "monto",
+    "motivo"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "cerrar_caja",
+  "titulo": "Cerrar la caja",
+  "grupo": "caja",
+  "nivel": "operar",
+  "esencial": false,
+  "destructiva": true,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Cierra el turno comparando el efectivo contado con el esperado. Sin confirmar muestra la diferencia. Una vez cerrada no se reabre.",
+  "datos": {
+   "properties": {
+    "efectivo_contado": {
+     "description": "Efectivo contado a mano en el cajón. Preguntáselo a la persona: nunca lo inventes ni copies el esperado.",
+     "minimum": 0,
+     "type": "number"
+    },
+    "nota": {
+     "maxLength": 300,
+     "type": "string",
+     "description": "Aclaración, por ejemplo por qué falta plata."
+    },
+    "confirmar": {
+     "default": false,
+     "description": "Dejalo en false para ver qué va a pasar sin tocar nada. Poné true sólo cuando la persona dijo que sí.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "efectivo_contado"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "historial_de_caja",
+  "titulo": "Cajas anteriores",
+  "grupo": "caja",
+  "nivel": "lectura",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Turnos de caja ya cerrados, con lo vendido, lo contado y la diferencia de cada uno.",
+  "datos": {
+   "properties": {
+    "limite": {
+     "default": 10,
+     "description": "Cuántos turnos.",
+     "maximum": 100,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "buscar_clientes",
+  "titulo": "Buscar clientes",
+  "grupo": "clientes",
+  "nivel": "lectura",
+  "esencial": true,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Encuentra clientes registrados y muestra cuánto compraron y cuándo fue la última vez.",
+  "datos": {
+   "properties": {
+    "texto": {
+     "type": "string",
+     "description": "Nombre, DNI o teléfono. Vacío = todos."
+    },
+    "limite": {
+     "default": 20,
+     "description": "Máximo.",
+     "maximum": 200,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "ver_cliente",
+  "titulo": "Ver un cliente",
+  "grupo": "clientes",
+  "nivel": "lectura",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "La historia de un cliente: qué lleva siempre, cada cuántos días compra, cuándo volvería y sus últimas compras. Sólo admin.",
+  "datos": {
+   "properties": {
+    "cod_cliente": {
+     "description": "cod_cliente que devuelve buscar_clientes.",
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "cod_cliente"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "guardar_cliente",
+  "titulo": "Guardar un cliente",
+  "grupo": "clientes",
+  "nivel": "operar",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Registra un cliente nuevo o corrige uno existente. Sólo cambia lo que mandes.",
+  "datos": {
+   "properties": {
+    "cod_cliente": {
+     "type": "integer",
+     "description": "Para editar uno que ya existe. Sin esto se crea uno nuevo."
+    },
+    "dni": {
+     "type": "string",
+     "description": "7 u 8 números. Obligatorio al crear."
+    },
+    "nombre": {
+     "maxLength": 200,
+     "type": "string",
+     "description": "Nombre y apellido. Obligatorio al crear."
+    },
+    "telefono": {
+     "maxLength": 60,
+     "type": "string",
+     "description": "Teléfono."
+    },
+    "nota": {
+     "maxLength": 500,
+     "type": "string",
+     "description": "Algo para recordar: mascota, preferencia."
+    }
+   },
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "dar_de_baja_cliente",
+  "titulo": "Dar de baja un cliente",
+  "grupo": "clientes",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": true,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Saca un cliente de la lista. Sus ventas quedan.",
+  "datos": {
+   "properties": {
+    "cod_cliente": {
+     "description": "cod_cliente que devuelve buscar_clientes.",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "confirmar": {
+     "default": false,
+     "description": "Dejalo en false para ver qué va a pasar sin tocar nada. Poné true sólo cuando la persona dijo que sí.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "cod_cliente"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "listar_proveedores",
+  "titulo": "Listar proveedores",
+  "grupo": "compras",
+  "nivel": "lectura",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Los proveedores cargados, con teléfono y notas. Sólo admin.",
+  "datos": {
+   "properties": {},
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "guardar_proveedor",
+  "titulo": "Guardar un proveedor",
+  "grupo": "compras",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Crea un proveedor o cambia sus datos. Lo que no mandes queda como está.",
+  "datos": {
+   "properties": {
+    "cod_proveedor": {
+     "type": "integer",
+     "description": "Para editar uno que ya existe. Sin esto se crea."
+    },
+    "nombre": {
+     "maxLength": 200,
+     "type": "string",
+     "description": "Obligatorio al crear."
+    },
+    "telefono": {
+     "maxLength": 60,
+     "type": "string",
+     "description": "Teléfono."
+    },
+    "nota": {
+     "maxLength": 500,
+     "type": "string",
+     "description": "Días de reparto, condiciones…"
+    }
+   },
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "dar_de_baja_proveedor",
+  "titulo": "Dar de baja un proveedor",
+  "grupo": "compras",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": true,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Saca un proveedor de la lista. Sus compras quedan.",
+  "datos": {
+   "properties": {
+    "cod_proveedor": {
+     "description": "cod_proveedor.",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "confirmar": {
+     "default": false,
+     "description": "Dejalo en false para ver qué va a pasar sin tocar nada. Poné true sólo cuando la persona dijo que sí.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "cod_proveedor"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "listar_compras",
+  "titulo": "Listar compras",
+  "grupo": "compras",
+  "nivel": "lectura",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Compras de mercadería, de la más nueva a la más vieja. Sólo admin.",
+  "datos": {
+   "properties": {
+    "proveedor": {
+     "type": "string",
+     "description": "Nombre o código del proveedor."
+    },
+    "limite": {
+     "default": 20,
+     "description": "Máximo.",
+     "maximum": 200,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "ver_compra",
+  "titulo": "Ver una compra",
+  "grupo": "compras",
+  "nivel": "lectura",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Qué entró en una compra y a qué costo.",
+  "datos": {
+   "properties": {
+    "cod_compra": {
+     "description": "cod_compra que devuelve listar_compras.",
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "cod_compra"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "registrar_compra",
+  "titulo": "Registrar una compra",
+  "grupo": "compras",
+  "nivel": "total",
+  "esencial": true,
+  "destructiva": false,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Carga una factura de mercadería: suma el stock y actualiza el costo de cada producto. Sin confirmar muestra el total y qué costos cambian. No toca los precios de venta.",
+  "datos": {
+   "properties": {
+    "proveedor": {
+     "description": "Nombre o código del proveedor. Tiene que existir: ver listar_proveedores.",
+     "type": "string"
+    },
+    "renglones": {
+     "description": "Lo que entró.",
+     "items": {
+      "properties": {
+       "id_presentacion": {
+        "description": "Tamaño comprado.",
+        "type": "integer"
+       },
+       "cantidad": {
+        "description": "Cuántas unidades entraron.",
+        "type": "number"
+       },
+       "costo_unitario": {
+        "description": "Lo que costó cada una, en pesos.",
+        "minimum": 0,
+        "type": "number"
+       }
+      },
+      "required": [
+       "id_presentacion",
+       "cantidad",
+       "costo_unitario"
+      ],
+      "type": "object"
+     },
+     "minItems": 1,
+     "type": "array"
+    },
+    "nota": {
+     "maxLength": 500,
+     "type": "string",
+     "description": "N.º de factura o remito."
+    },
+    "confirmar": {
+     "default": false,
+     "description": "Dejalo en false para ver qué va a pasar sin tocar nada. Poné true sólo cuando la persona dijo que sí.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "proveedor",
+    "renglones"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "anular_compra",
+  "titulo": "Anular una compra",
+  "grupo": "compras",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": true,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Anula una compra mal cargada: saca del stock lo que había sumado. No se puede deshacer.",
+  "datos": {
+   "properties": {
+    "cod_compra": {
+     "description": "cod_compra.",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "confirmar": {
+     "default": false,
+     "description": "Dejalo en false para ver qué va a pasar sin tocar nada. Poné true sólo cuando la persona dijo que sí.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "cod_compra"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "estado_del_negocio",
+  "titulo": "Estado del negocio",
+  "grupo": "general",
+  "nivel": "lectura",
+  "esencial": true,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Empezá por acá. Dice qué negocio es, la fecha y hora de Argentina, con qué usuario y permisos estás conectado, qué módulos están prendidos, si la caja está abierta y cuántos productos faltan.",
+  "datos": {
+   "properties": {},
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "resumen_del_panel",
+  "titulo": "Panel del negocio",
+  "grupo": "general",
+  "nivel": "lectura",
+  "esencial": true,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Cómo viene el negocio: ventas de hoy contra el mismo día de la semana pasada, total, ticket promedio y ganancia del período, ventas por día, por hora y por medio de pago, los más vendidos y los que no se venden. Sólo admin.",
+  "datos": {
+   "properties": {
+    "dias": {
+     "default": 30,
+     "description": "Cuántos días hacia atrás mirar.",
+     "maximum": 365,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "listar_catalogos",
+  "titulo": "Categorías, presentaciones y medios de pago",
+  "grupo": "general",
+  "nivel": "lectura",
+  "esencial": true,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Las listas que usan las demás herramientas: categorías de productos, tipos de presentación (Bolsa 15 kg, Suelto por kg…) y medios de pago, con sus códigos.",
+  "datos": {
+   "properties": {},
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "preguntar_a_los_datos",
+  "titulo": "Preguntar a los datos",
+  "grupo": "ia",
+  "nivel": "lectura",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": true,
+  "descripcion": "Contesta preguntas que ninguna otra herramienta cubre, armando una consulta de sólo lectura sobre la base. Usa la IA configurada en el POS: tarda más y consume su cupo, así que probá antes con las herramientas directas. Sólo admin.",
+  "datos": {
+   "properties": {
+    "pregunta": {
+     "description": "En castellano, por ejemplo «qué vendedor hizo más ventas en noviembre».",
+     "maxLength": 500,
+     "minLength": 3,
+     "type": "string"
+    }
+   },
+   "required": [
+    "pregunta"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "asistente_del_pos",
+  "titulo": "Pedirle algo al asistente del POS",
+  "grupo": "ia",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": false,
+  "afuera": true,
+  "descripcion": "Habla con el asistente que ya trae el POS. Sirve para que lea la foto de una factura o una lista de precios. Devuelve propuestas; las que tocan productos se aplican con ejecutar_propuesta. Sólo admin.",
+  "datos": {
+   "properties": {
+    "texto": {
+     "description": "El pedido.",
+     "maxLength": 4000,
+     "minLength": 1,
+     "type": "string"
+    },
+    "archivos": {
+     "default": [],
+     "description": "Fotos o PDF (una factura, una lista de precios): rutas locales o base64.",
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "esperar": {
+     "default": 120,
+     "description": "Segundos como máximo.",
+     "maximum": 300,
+     "minimum": 10,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "texto"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "ejecutar_propuesta",
+  "titulo": "Aplicar una propuesta",
+  "grupo": "ia",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": true,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Aplica una propuesta de producto que hizo el asistente del POS (alta, cambio o baja).",
+  "datos": {
+   "properties": {
+    "propuesta": {
+     "additionalProperties": true,
+     "description": "La propuesta tal como la devolvió asistente_del_pos: tipo (crear, modificar o baja), idProducto, nombre, categorias, presentaciones.",
+     "type": "object"
+    },
+    "confirmar": {
+     "default": false,
+     "description": "Dejalo en false para ver qué va a pasar sin tocar nada. Poné true sólo cuando la persona dijo que sí.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "propuesta"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "transcribir_audio",
+  "titulo": "Pasar audio a texto",
+  "grupo": "ia",
+  "nivel": "lectura",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": true,
+  "descripcion": "Escribe lo que dice un audio, conociendo los nombres de los productos del negocio. Sólo admin.",
+  "datos": {
+   "properties": {
+    "audio": {
+     "description": "Ruta local o base64 de un audio corto.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "audio"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "ver_ia",
+  "titulo": "Ver la IA del POS",
+  "grupo": "ia",
+  "nivel": "lectura",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Qué inteligencia artificial usa el POS por dentro, cuáles están disponibles y cuáles cobran. Nunca muestra claves. Sólo admin.",
+  "datos": {
+   "properties": {
+    "modelos_de": {
+     "type": "string",
+     "description": "agy o agy2, para listar los modelos de esa cuenta."
+    }
+   },
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "configurar_ia",
+  "titulo": "Cambiar o probar la IA del POS",
+  "grupo": "ia",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": true,
+  "repetible": true,
+  "afuera": true,
+  "descripcion": "Elige con qué IA trabaja el POS o prueba si una contesta. Las claves no se cargan por acá: eso se hace en Ajustes del POS.",
+  "datos": {
+   "properties": {
+    "proveedor": {
+     "description": "id del proveedor, como aparece en ver_ia.",
+     "type": "string"
+    },
+    "modelo": {
+     "type": "string",
+     "description": "Modelo a usar con ese proveedor."
+    },
+    "solo_probar": {
+     "default": false,
+     "description": "true = mandarle un mensaje mínimo para ver si anda, sin cambiar nada.",
+     "type": "boolean"
+    },
+    "confirmar": {
+     "default": false,
+     "description": "Dejalo en false para ver qué va a pasar sin tocar nada. Poné true sólo cuando la persona dijo que sí.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "proveedor"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "listar_lugares",
+  "titulo": "Listar lugares y estantes",
+  "grupo": "lugares",
+  "nivel": "lectura",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Dónde se guarda la mercadería (Negocio, Casa, depósito) y los estantes de cada lugar, con lo que había en su última foto.",
+  "datos": {
+   "properties": {},
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "donde_esta",
+  "titulo": "¿Dónde está?",
+  "grupo": "lugares",
+  "nivel": "lectura",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "En qué lugar y estante está cada producto y cuántos quedan según la última revisión y lo vendido desde entonces.",
+  "datos": {
+   "properties": {
+    "texto": {
+     "type": "string",
+     "description": "Producto a buscar. Vacío = todo."
+    },
+    "limite": {
+     "default": 40,
+     "description": "Cuántos resultados traer como máximo.",
+     "maximum": 500,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "guardar_lugar",
+  "titulo": "Guardar un lugar",
+  "grupo": "lugares",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Crea o edita un lugar donde se guarda mercadería.",
+  "datos": {
+   "properties": {
+    "cod_lugar": {
+     "type": "integer",
+     "description": "Para editar uno que existe. Sin esto se crea."
+    },
+    "nombre": {
+     "maxLength": 60,
+     "type": "string",
+     "description": "Obligatorio al crear."
+    },
+    "vende": {
+     "type": "boolean",
+     "description": "true si ahí se atiende: las ventas se descuentan de ese lugar."
+    },
+    "orden": {
+     "minimum": 0,
+     "type": "integer",
+     "description": "Posición en la lista."
+    }
+   },
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "dar_de_baja_lugar",
+  "titulo": "Dar de baja un lugar o estante",
+  "grupo": "lugares",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": true,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Deja de usar un lugar o un estante. No cambia el stock total.",
+  "datos": {
+   "properties": {
+    "cod_lugar": {
+     "type": "integer",
+     "description": "Lugar a sacar."
+    },
+    "cod_estante": {
+     "type": "integer",
+     "description": "Estante a sacar. Mandá uno solo de los dos."
+    },
+    "confirmar": {
+     "default": false,
+     "description": "Dejalo en false para ver qué va a pasar sin tocar nada. Poné true sólo cuando la persona dijo que sí.",
+     "type": "boolean"
+    }
+   },
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "guardar_estante",
+  "titulo": "Guardar un estante",
+  "grupo": "lugares",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Crea un estante dentro de un lugar o le cambia el nombre.",
+  "datos": {
+   "properties": {
+    "nombre": {
+     "description": "Nombre del estante.",
+     "maxLength": 40,
+     "minLength": 1,
+     "type": "string"
+    },
+    "lugar": {
+     "type": "string",
+     "description": "Lugar donde está (al crear)."
+    },
+    "cod_estante": {
+     "type": "integer",
+     "description": "Para renombrar uno que existe."
+    }
+   },
+   "required": [
+    "nombre"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "trasladar_mercaderia",
+  "titulo": "Trasladar mercadería",
+  "grupo": "lugares",
+  "nivel": "operar",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Mueve mercadería de un lugar a otro. No cambia el stock total.",
+  "datos": {
+   "properties": {
+    "id_presentacion": {
+     "description": "id_presentacion: identifica producto + tamaño. Lo devuelven buscar_productos y ver_producto.",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "desde": {
+     "description": "Nombre o cod_lugar, como aparece en listar_lugares.",
+     "type": "string"
+    },
+    "hacia": {
+     "description": "Nombre o cod_lugar, como aparece en listar_lugares.",
+     "type": "string"
+    },
+    "cantidad": {
+     "description": "Cuántas se mueven.",
+     "type": "number"
+    }
+   },
+   "required": [
+    "id_presentacion",
+    "desde",
+    "hacia",
+    "cantidad"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "anotar_revision",
+  "titulo": "Anotar lo que hay en un lugar",
+  "grupo": "lugares",
+  "nivel": "operar",
+  "esencial": false,
+  "destructiva": true,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Guarda cuánto hay de cada producto en un lugar o estante. Sirve para confirmar lo que se reconoció en las fotos. No cambia el stock total.",
+  "datos": {
+   "properties": {
+    "lugar": {
+     "description": "Nombre o cod_lugar, como aparece en listar_lugares.",
+     "type": "string"
+    },
+    "items": {
+     "description": "Lo que se vio.",
+     "items": {
+      "properties": {
+       "id_presentacion": {
+        "description": "Tamaño visto.",
+        "type": "integer"
+       },
+       "cantidad": {
+        "description": "Cuántas hay.",
+        "minimum": 0,
+        "type": "number"
+       }
+      },
+      "required": [
+       "id_presentacion",
+       "cantidad"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "completa": {
+     "default": false,
+     "description": "true = es TODO lo que hay: lo que no esté en la lista pasa a cero en ese lugar.",
+     "type": "boolean"
+    },
+    "cod_estante": {
+     "type": "integer",
+     "description": "Si la revisión es de un solo estante."
+    },
+    "fotos": {
+     "default": [],
+     "description": "Rutas de fotos que devolvió resultado_del_reconocimiento.",
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "confirmar": {
+     "default": false,
+     "description": "Dejalo en false para ver qué va a pasar sin tocar nada. Poné true sólo cuando la persona dijo que sí.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "lugar",
+    "items"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "reconocer_fotos",
+  "titulo": "Reconocer fotos de estantes",
+  "grupo": "lugares",
+  "nivel": "operar",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": false,
+  "afuera": true,
+  "descripcion": "Le pide a la IA del POS que reconozca qué productos hay en las fotos y cuántos. Tarda: devuelve un número para consultar con resultado_del_reconocimiento. No guarda nada.",
+  "datos": {
+   "properties": {
+    "lugar": {
+     "description": "Nombre o cod_lugar, como aparece en listar_lugares.",
+     "type": "string"
+    },
+    "fotos": {
+     "description": "Fotos de la mercadería: rutas locales o base64.",
+     "items": {
+      "type": "string"
+     },
+     "maxItems": 8,
+     "minItems": 1,
+     "type": "array"
+    }
+   },
+   "required": [
+    "lugar",
+    "fotos"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "resultado_del_reconocimiento",
+  "titulo": "Resultado del reconocimiento",
+  "grupo": "lugares",
+  "nivel": "lectura",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Cómo va el reconocimiento de fotos y, cuando termina, los productos vistos y las dudas. Para guardarlo usá anotar_revision.",
+  "datos": {
+   "properties": {
+    "nro_reconocimiento": {
+     "description": "El que devolvió reconocer_fotos.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "nro_reconocimiento"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "cancelar_reconocimiento",
+  "titulo": "Cancelar un reconocimiento",
+  "grupo": "lugares",
+  "nivel": "operar",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Corta un reconocimiento de fotos en marcha.",
+  "datos": {
+   "properties": {
+    "nro_reconocimiento": {
+     "description": "El que devolvió reconocer_fotos.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "nro_reconocimiento"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "aumentar_precios",
+  "titulo": "Aumento de precios",
+  "grupo": "precios",
+  "nivel": "total",
+  "esencial": true,
+  "destructiva": true,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Sube o baja precios por porcentaje. Sin confirmar muestra el antes y el después de cada producto sin tocar nada; con confirmar=true los aplica y quedan en el historial.",
+  "datos": {
+   "properties": {
+    "porcentaje": {
+     "description": "Cuánto sube (12.5) o baja (-10).",
+     "maximum": 500,
+     "minimum": -90,
+     "type": "number"
+    },
+    "redondeo": {
+     "default": 0,
+     "description": "Redondear a múltiplos de estos pesos. 0 = sin redondear.",
+     "enum": [
+      0,
+      10,
+      50,
+      100
+     ],
+     "type": "integer"
+    },
+    "categorias": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array",
+     "description": "Sólo estas categorías (nombre o código)."
+    },
+    "productos": {
+     "items": {
+      "type": "integer"
+     },
+     "type": "array",
+     "description": "Sólo estos id_producto."
+    },
+    "id_presentaciones": {
+     "items": {
+      "type": "integer"
+     },
+     "type": "array",
+     "description": "Sólo estos tamaños."
+    },
+    "todo_el_catalogo": {
+     "default": false,
+     "description": "true para aumentar TODO; hace falta si no filtrás nada.",
+     "type": "boolean"
+    },
+    "confirmar": {
+     "default": false,
+     "description": "Dejalo en false para ver qué va a pasar sin tocar nada. Poné true sólo cuando la persona dijo que sí.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "porcentaje"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "historial_de_precio",
+  "titulo": "Historial de un precio",
+  "grupo": "precios",
+  "nivel": "lectura",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Todos los cambios de precio de un tamaño: cuándo, de cuánto a cuánto y quién lo cambió.",
+  "datos": {
+   "properties": {
+    "id_presentacion": {
+     "description": "id_presentacion: identifica producto + tamaño. Lo devuelven buscar_productos y ver_producto.",
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id_presentacion"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "buscar_productos",
+  "titulo": "Buscar productos",
+  "grupo": "productos",
+  "nivel": "lectura",
+  "esencial": true,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Busca productos y devuelve precio, código de barras, stock y el id_presentacion que piden las demás herramientas. Usala siempre antes de vender, cambiar un precio o contar stock.",
+  "datos": {
+   "properties": {
+    "texto": {
+     "description": "Nombre, marca, para qué sirve o código de barras. Tolera errores de tipeo.",
+     "minLength": 1,
+     "type": "string"
+    },
+    "limite": {
+     "default": 10,
+     "description": "Máximo de productos.",
+     "maximum": 50,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "texto"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "listar_productos",
+  "titulo": "Listar productos",
+  "grupo": "productos",
+  "nivel": "lectura",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Recorre el catálogo completo, por categoría o buscando lo que falta cargar (sin código de barras, sin precio, sin foto o sin costo).",
+  "datos": {
+   "properties": {
+    "categoria": {
+     "type": "string",
+     "description": "Sólo esta categoría (nombre o código)."
+    },
+    "revisar": {
+     "enum": [
+      "sin_codigo",
+      "sin_precio",
+      "sin_foto",
+      "sin_costo"
+     ],
+     "type": "string",
+     "description": "Sólo los que tienen algo sin cargar."
+    },
+    "desde": {
+     "default": 0,
+     "description": "Desde qué posición, para pasar de página.",
+     "minimum": 0,
+     "type": "integer"
+    },
+    "limite": {
+     "default": 50,
+     "description": "Cuántos resultados traer como máximo.",
+     "maximum": 500,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "ver_producto",
+  "titulo": "Ver un producto",
+  "grupo": "productos",
+  "nivel": "lectura",
+  "esencial": true,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "La ficha completa de un producto: categorías, foto y, por presentación, precio, costo, recargo, stock y stock mínimo.",
+  "datos": {
+   "properties": {
+    "id_producto": {
+     "description": "id_producto que devuelve buscar_productos.",
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id_producto"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "crear_producto",
+  "titulo": "Crear un producto",
+  "grupo": "productos",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Da de alta un producto con sus presentaciones. Si ya hay uno con el mismo nombre avisa y no lo repite.",
+  "datos": {
+   "properties": {
+    "nombre": {
+     "description": "Nombre con marca y variedad, sin el tamaño.",
+     "maxLength": 200,
+     "minLength": 2,
+     "type": "string"
+    },
+    "presentaciones": {
+     "description": "Una por cada tamaño que se vende.",
+     "items": {
+      "properties": {
+       "presentacion": {
+        "description": "Nombre o código del tipo de presentación, por ejemplo «Bolsa 15 kg». Tiene que existir en listar_catalogos.",
+        "type": "string"
+       },
+       "precio": {
+        "description": "Precio de venta en pesos.",
+        "minimum": 0,
+        "type": "number"
+       },
+       "codigo_barras": {
+        "type": "string",
+        "description": "Código de barras de esta presentación."
+       },
+       "costo": {
+        "minimum": 0,
+        "type": "number",
+        "description": "Cuánto le cuesta al negocio."
+       },
+       "stock_minimo": {
+        "minimum": 0,
+        "type": "number",
+        "description": "Por debajo de esta cantidad avisa que falta."
+       }
+      },
+      "required": [
+       "presentacion",
+       "precio"
+      ],
+      "type": "object"
+     },
+     "minItems": 1,
+     "type": "array"
+    },
+    "categorias": {
+     "default": [],
+     "description": "Nombres o códigos de categorías.",
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "descripcion": {
+     "type": "string",
+     "description": "Para qué sirve; ayuda a la búsqueda. Si no va, la escribe el POS."
+    },
+    "imagen": {
+     "type": "string",
+     "description": "Foto: ruta de un archivo local o base64."
+    }
+   },
+   "required": [
+    "nombre",
+    "presentaciones"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "editar_producto",
+  "titulo": "Editar un producto",
+  "grupo": "productos",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": true,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Cambia nombre, categorías, foto o los tamaños de un producto. Lo que no mandes queda como está. Para precio, costo o código de barras usá editar_presentacion. Sólo pide confirmar si se quita un tamaño.",
+  "datos": {
+   "properties": {
+    "id_producto": {
+     "description": "id_producto que devuelve buscar_productos.",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "nombre": {
+     "maxLength": 200,
+     "type": "string",
+     "description": "Nombre nuevo."
+    },
+    "categorias": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array",
+     "description": "Lista completa de categorías: reemplaza a la anterior."
+    },
+    "agregar_presentaciones": {
+     "default": [],
+     "description": "Tamaños nuevos para sumar.",
+     "items": {
+      "properties": {
+       "presentacion": {
+        "description": "Nombre o código del tipo de presentación, por ejemplo «Bolsa 15 kg». Tiene que existir en listar_catalogos.",
+        "type": "string"
+       },
+       "precio": {
+        "description": "Precio de venta en pesos.",
+        "minimum": 0,
+        "type": "number"
+       },
+       "codigo_barras": {
+        "type": "string",
+        "description": "Código de barras de esta presentación."
+       },
+       "costo": {
+        "minimum": 0,
+        "type": "number",
+        "description": "Cuánto le cuesta al negocio."
+       },
+       "stock_minimo": {
+        "minimum": 0,
+        "type": "number",
+        "description": "Por debajo de esta cantidad avisa que falta."
+       }
+      },
+      "required": [
+       "presentacion",
+       "precio"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "quitar_presentaciones": {
+     "default": [],
+     "description": "id_presentacion que se dejan de vender.",
+     "items": {
+      "type": "integer"
+     },
+     "type": "array"
+    },
+    "descripcion": {
+     "type": "string",
+     "description": "Descripción nueva para la búsqueda."
+    },
+    "imagen": {
+     "type": "string",
+     "description": "Foto nueva (ruta local o base64), o «quitar» para sacarla."
+    },
+    "confirmar": {
+     "default": false,
+     "description": "Dejalo en false para ver qué va a pasar sin tocar nada. Poné true sólo cuando la persona dijo que sí.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "id_producto"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "editar_presentacion",
+  "titulo": "Cambiar precio, costo o código",
+  "grupo": "productos",
+  "nivel": "total",
+  "esencial": true,
+  "destructiva": true,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Cambia sólo lo que mandes de un tamaño puntual: precio de venta, costo, código de barras o stock mínimo. El precio anterior queda en el historial.",
+  "datos": {
+   "properties": {
+    "id_presentacion": {
+     "description": "id_presentacion: identifica producto + tamaño. Lo devuelven buscar_productos y ver_producto.",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "precio": {
+     "minimum": 0,
+     "type": "number",
+     "description": "Precio de venta nuevo, en pesos."
+    },
+    "costo": {
+     "minimum": 0,
+     "type": "number",
+     "description": "Costo nuevo, en pesos."
+    },
+    "codigo_barras": {
+     "maxLength": 100,
+     "type": "string",
+     "description": "Código de barras nuevo. Mandá «» para borrarlo."
+    },
+    "stock_minimo": {
+     "minimum": 0,
+     "type": "number",
+     "description": "Avisar que falta por debajo de esta cantidad."
+    }
+   },
+   "required": [
+    "id_presentacion"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "dar_de_baja_producto",
+  "titulo": "Dar de baja un producto",
+  "grupo": "productos",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": true,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Saca un producto del catálogo. Las ventas viejas no se tocan y se puede recuperar con restaurar_producto.",
+  "datos": {
+   "properties": {
+    "id_producto": {
+     "description": "id_producto que devuelve buscar_productos.",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "confirmar": {
+     "default": false,
+     "description": "Dejalo en false para ver qué va a pasar sin tocar nada. Poné true sólo cuando la persona dijo que sí.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "id_producto"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "productos_dados_de_baja",
+  "titulo": "Productos dados de baja",
+  "grupo": "productos",
+  "nivel": "lectura",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "La papelera: productos que se dejaron de vender, del más reciente al más viejo.",
+  "datos": {
+   "properties": {
+    "texto": {
+     "type": "string",
+     "description": "Filtrar por nombre."
+    },
+    "limite": {
+     "default": 50,
+     "description": "Cuántos resultados traer como máximo.",
+     "maximum": 500,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "restaurar_producto",
+  "titulo": "Restaurar un producto",
+  "grupo": "productos",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Vuelve a poner a la venta un producto dado de baja.",
+  "datos": {
+   "properties": {
+    "id_producto": {
+     "description": "id_producto que devuelve productos_dados_de_baja.",
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id_producto"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "crear_codigo_interno",
+  "titulo": "Crear código interno",
+  "grupo": "productos",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Inventa un código de barras para un tamaño que no trae uno de fábrica (suelto, fraccionado). Nunca pisa uno que ya existe.",
+  "datos": {
+   "properties": {
+    "id_presentacion": {
+     "description": "id_presentacion: identifica producto + tamaño. Lo devuelven buscar_productos y ver_producto.",
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id_presentacion"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "etiquetas_pdf",
+  "titulo": "Etiquetas en PDF",
+  "grupo": "productos",
+  "nivel": "total",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Arma un PDF A4 con etiquetas de código de barras para imprimir y pegar. A lo que no tenga código le crea uno.",
+  "datos": {
+   "properties": {
+    "renglones": {
+     "default": [],
+     "description": "Qué imprimir. Vacío = una etiqueta de cada código interno.",
+     "items": {
+      "properties": {
+       "id_presentacion": {
+        "description": "Presentación a etiquetar.",
+        "type": "integer"
+       },
+       "paginas": {
+        "default": 1,
+        "description": "Cuántas hojas A4 llenas de esta etiqueta.",
+        "maximum": 100,
+        "minimum": 1,
+        "type": "integer"
+       }
+      },
+      "required": [
+       "id_presentacion"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "medida": {
+     "default": "mediana",
+     "description": "48, 30 o 16 etiquetas por hoja.",
+     "enum": [
+      "chica",
+      "mediana",
+      "grande"
+     ],
+     "type": "string"
+    }
+   },
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "ver_stock",
+  "titulo": "Ver stock",
+  "grupo": "stock",
+  "nivel": "lectura",
+  "esencial": true,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Cuánto queda de cada producto. Con solo_faltantes=true es la lista de lo que hay que reponer. stock null = nunca se contó.",
+  "datos": {
+   "properties": {
+    "solo_faltantes": {
+     "default": false,
+     "description": "Sólo lo que está en el mínimo o por debajo.",
+     "type": "boolean"
+    },
+    "texto": {
+     "type": "string",
+     "description": "Filtrar por nombre o tamaño."
+    },
+    "limite": {
+     "default": 60,
+     "description": "Cuántos resultados traer como máximo.",
+     "maximum": 500,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "contar_stock",
+  "titulo": "Cargar un conteo",
+  "grupo": "stock",
+  "nivel": "operar",
+  "esencial": true,
+  "destructiva": true,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Conteo de inventario: el stock pasa a ser exactamente lo contado y queda anotada la diferencia. Es para corregir; si entró o se perdió mercadería usá ajustar_stock o registrar_compra.",
+  "datos": {
+   "properties": {
+    "items": {
+     "description": "Lo contado, sin repetir tamaños.",
+     "items": {
+      "properties": {
+       "id_presentacion": {
+        "description": "Tamaño contado.",
+        "type": "integer"
+       },
+       "contado": {
+        "minimum": 0,
+        "type": "number",
+        "description": "Cuántas hay de verdad. null = dejar de llevarle stock."
+       }
+      },
+      "required": [
+       "id_presentacion",
+       "contado"
+      ],
+      "type": "object"
+     },
+     "minItems": 1,
+     "type": "array"
+    },
+    "nota": {
+     "maxLength": 200,
+     "type": "string",
+     "description": "Aclaración del conteo."
+    }
+   },
+   "required": [
+    "items"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "ajustar_stock",
+  "titulo": "Sumar o restar stock",
+  "grupo": "stock",
+  "nivel": "operar",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Suma o resta una cantidad al stock por algo que no fue una venta ni una compra.",
+  "datos": {
+   "properties": {
+    "id_presentacion": {
+     "description": "id_presentacion: identifica producto + tamaño. Lo devuelven buscar_productos y ver_producto.",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "motivo": {
+     "description": "perdida = rota, vencida o robada (resta); ingreso = entró sin cargar la compra (suma).",
+     "enum": [
+      "perdida",
+      "ingreso"
+     ],
+     "type": "string"
+    },
+    "cantidad": {
+     "description": "Cuánto, siempre en positivo.",
+     "type": "number"
+    },
+    "nota": {
+     "maxLength": 200,
+     "type": "string",
+     "description": "Detalle."
+    }
+   },
+   "required": [
+    "id_presentacion",
+    "motivo",
+    "cantidad"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "abrir_bolsa",
+  "titulo": "Abrir una bolsa",
+  "grupo": "stock",
+  "nivel": "operar",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Pasa bolsas cerradas a kilos sueltos: descuenta las bolsas, suma los kilos y reparte el costo.",
+  "datos": {
+   "properties": {
+    "id_origen": {
+     "description": "id_presentacion de la bolsa cerrada.",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "id_destino": {
+     "description": "id_presentacion del suelto por kilo del MISMO producto.",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "rinde": {
+     "description": "Kilos sueltos que salen de cada bolsa (15 para una de 15 kg).",
+     "type": "number"
+    },
+    "bolsas": {
+     "default": 1,
+     "description": "Cuántas bolsas se abren.",
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id_origen",
+    "id_destino",
+    "rinde"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "movimientos_de_stock",
+  "titulo": "Movimientos de stock",
+  "grupo": "stock",
+  "nivel": "lectura",
+  "esencial": false,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Por qué cambió el stock de un producto: ventas, compras, conteos, bolsas abiertas, pérdidas, con fecha y usuario.",
+  "datos": {
+   "properties": {
+    "id_presentacion": {
+     "description": "id_presentacion: identifica producto + tamaño. Lo devuelven buscar_productos y ver_producto.",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "limite": {
+     "default": 30,
+     "description": "Cuántos resultados traer como máximo.",
+     "maximum": 500,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id_presentacion"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "cotizar_venta",
+  "titulo": "Cotizar una venta",
+  "grupo": "ventas",
+  "nivel": "lectura",
+  "esencial": true,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Calcula cuánto sale una venta con los precios de ahora, sin guardar nada. Devuelve total_esperado, que hay que pasarle a registrar_venta. También avisa si no alcanza el stock.",
+  "datos": {
+   "properties": {
+    "renglones": {
+     "description": "Lo que se vende.",
+     "items": {
+      "properties": {
+       "id_presentacion": {
+        "type": "integer",
+        "description": "Tamaño a vender. Mandá esto o codigo_barras."
+       },
+       "codigo_barras": {
+        "type": "string",
+        "description": "Código de barras del tamaño."
+       },
+       "cantidad": {
+        "type": "number",
+        "description": "Unidades, o kilos si es suelto. Mandá esto o importe."
+       },
+       "importe": {
+        "type": "number",
+        "description": "En vez de cantidad: cuánta plata quiere el cliente («dame $2000 de suelto»)."
+       },
+       "precio_cobrado": {
+        "type": "number",
+        "description": "Sólo junto con `fecha`: el precio que se cobró en ese momento."
+       }
+      },
+      "type": "object"
+     },
+     "minItems": 1,
+     "type": "array"
+    },
+    "descuento": {
+     "default": 0,
+     "description": "Descuento en pesos sobre el total.",
+     "minimum": 0,
+     "type": "number"
+    }
+   },
+   "required": [
+    "renglones"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "registrar_venta",
+  "titulo": "Registrar una venta",
+  "grupo": "ventas",
+  "nivel": "operar",
+  "esencial": true,
+  "destructiva": false,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Guarda una venta: descuenta stock y suma a la caja abierta. Primero usá cotizar_venta y confirmá el total con la persona.",
+  "datos": {
+   "properties": {
+    "renglones": {
+     "description": "Lo que se vende.",
+     "items": {
+      "properties": {
+       "id_presentacion": {
+        "type": "integer",
+        "description": "Tamaño a vender. Mandá esto o codigo_barras."
+       },
+       "codigo_barras": {
+        "type": "string",
+        "description": "Código de barras del tamaño."
+       },
+       "cantidad": {
+        "type": "number",
+        "description": "Unidades, o kilos si es suelto. Mandá esto o importe."
+       },
+       "importe": {
+        "type": "number",
+        "description": "En vez de cantidad: cuánta plata quiere el cliente («dame $2000 de suelto»)."
+       },
+       "precio_cobrado": {
+        "type": "number",
+        "description": "Sólo junto con `fecha`: el precio que se cobró en ese momento."
+       }
+      },
+      "type": "object"
+     },
+     "minItems": 1,
+     "type": "array"
+    },
+    "medio_pago": {
+     "description": "Nombre o código del medio de pago, por ejemplo «Efectivo».",
+     "type": "string"
+    },
+    "total_esperado": {
+     "description": "El total que devolvió cotizar_venta y que la persona aceptó. Si cambió un precio, el POS lo rechaza.",
+     "minimum": 0,
+     "type": "number"
+    },
+    "descuento": {
+     "default": 0,
+     "description": "Descuento en pesos sobre el total.",
+     "minimum": 0,
+     "type": "number"
+    },
+    "dni_cliente": {
+     "type": "string",
+     "description": "DNI del cliente ya registrado, para que le quede en su historial."
+    },
+    "clave_unica": {
+     "maxLength": 64,
+     "type": "string",
+     "description": "Cualquier texto propio de esta venta. Si repetís la llamada con la misma clave no se cobra dos veces."
+    },
+    "fecha": {
+     "type": "string",
+     "description": "Sólo para anotar una venta que YA se cobró antes (hasta 30 días): AAAA-MM-DDTHH:MM, hora argentina."
+    }
+   },
+   "required": [
+    "renglones",
+    "medio_pago",
+    "total_esperado"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "listar_ventas",
+  "titulo": "Listar ventas",
+  "grupo": "ventas",
+  "nivel": "lectura",
+  "esencial": true,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "Ventas de un período, de la más nueva a la más vieja, con el total y lo cobrado por medio de pago de TODO el período (aunque la lista venga recortada). Sin fechas, muestra las últimas.",
+  "datos": {
+   "properties": {
+    "desde": {
+     "type": "string",
+     "description": "Primer día, AAAA-MM-DD, «hoy» o «ayer»."
+    },
+    "hasta": {
+     "type": "string",
+     "description": "Último día, incluido."
+    },
+    "cod_cliente": {
+     "type": "integer",
+     "description": "Sólo las de este cliente."
+    },
+    "limite": {
+     "default": 30,
+     "description": "Cuántos resultados traer como máximo.",
+     "maximum": 500,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "ver_venta",
+  "titulo": "Ver una venta",
+  "grupo": "ventas",
+  "nivel": "lectura",
+  "esencial": true,
+  "destructiva": false,
+  "repetible": true,
+  "afuera": false,
+  "descripcion": "El detalle de una venta: qué se llevó, a qué precio, quién vendió y si está anulada.",
+  "datos": {
+   "properties": {
+    "nro_venta": {
+     "description": "nro_venta que devuelve listar_ventas.",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "con_comprobante": {
+     "default": false,
+     "description": "Agregar el comprobante en texto, listo para mandar por WhatsApp.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "nro_venta"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "nombre": "anular_venta",
+  "titulo": "Anular una venta",
+  "grupo": "ventas",
+  "nivel": "operar",
+  "esencial": false,
+  "destructiva": true,
+  "repetible": false,
+  "afuera": false,
+  "descripcion": "Anula una venta: devuelve la mercadería al stock y deja de contar en la caja. No se puede deshacer. Un vendedor sólo puede anular las suyas de hoy.",
+  "datos": {
+   "properties": {
+    "nro_venta": {
+     "description": "nro_venta que devuelve listar_ventas.",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "motivo": {
+     "description": "Por qué se anula. Queda registrado.",
+     "maxLength": 200,
+     "minLength": 3,
+     "type": "string"
+    },
+    "confirmar": {
+     "default": false,
+     "description": "Dejalo en false para ver qué va a pasar sin tocar nada. Poné true sólo cuando la persona dijo que sí.",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "nro_venta",
+    "motivo"
+   ],
+   "type": "object"
+  }
+ }
+]

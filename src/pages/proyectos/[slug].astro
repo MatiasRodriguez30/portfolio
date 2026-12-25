@@ -1,0 +1,166 @@
+---
+import Base from '../../plantillas/Base.astro';
+import medidas from '../../datos/medidas.json';
+import numeros from '../../datos/numeros.json';
+import informes from '../../datos/informes.json';
+import { proyectos } from '../../datos/proyectos.js';
+export const getStaticPaths = () => proyectos.map((p, i) => ({ params: { slug: p.slug }, props: { p, sigue: proyectos[(i + 1) % proyectos.length] } }));
+const { p, sigue } = Astro.props;
+const f = new Intl.NumberFormat('es-AR');
+const m = numeros.tamano[p.slug];
+const informe = informes[p.slug];
+const funciones = p.grupos.flatMap((g) => g.f.map((x) => ({ ...x, g: g.t })));
+const foto = (c) => { const [w, h] = medidas[`${p.slug}/${c}`]; return { src: `/capturas/${p.slug}/${c}.webp`, chica: `/capturas/${p.slug}/${c}-m.webp`, w, h, alta: h > w }; };
+const pantallas = funciones.flatMap((x) => x.c.map((c) => ({ ...foto(c), c, t: x.t, g: x.g })));
+const parrafos = (t) => String(t || '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+---
+<Base titulo={`${p.nombre} — ${p.tipo} | Matías Rodríguez`} descripcion={p.texto} ruta={`/proyectos/${p.slug}`} imagen={`/videos/${p.slug}.webp`} seccion="proyectos">
+  <article style={`--fondo:${p.color.fondo};--tono:${p.color.tinta};--marca:${p.color.marca};--sobre:${p.color.sobre}`} data-proyecto={p.slug}>
+    <header class="cabeza">
+      <div class="caja">
+        <h1>{p.nombre}</h1>
+        <div class="cabeza__fila">
+          <p class="cabeza__sub">{p.sub}.</p>
+          <ul class="cabeza__enlaces">
+            {p.enlaces.map((e, i) => <li><a class:list={['boton', { 'boton--marca': i === 0 }]} href={e.u} data-evento={e.k}>{e.t}</a></li>)}
+          </ul>
+        </div>
+      </div>
+      <div class="caja"><div class="aviso">
+        <video controls playsinline preload="none" poster={`/videos/${p.slug}.webp`} width="1920" height="1080" data-aviso><source src={`/videos/${p.slug}.mp4`} type="video/mp4" /></video>
+        <button type="button" class="aviso__ver"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 3.5v17l15-8.5z"/></svg>Ver el video <span>con sonido</span></button>
+      </div></div>
+    </header>
+
+    <div class="caja presenta">
+      <p class="presenta__texto">{p.texto}</p>
+      <dl>
+        <div><dt>Hecho con</dt><dd>{p.stack.join(', ')}</dd></div>
+        {p.equipo && <div><dt>Equipo</dt><dd>{p.equipo}</dd></div>}
+        <div><dt>Demo</dt><dd>Versión de demostración con fines de portfolio y académicos. Los datos de las pantallas son inventados.</dd></div>
+      </dl>
+    </div>
+
+    <section class="caja recorrido" data-seccion="recorrido" aria-labelledby="t-hace">
+      <h2 id="t-hace" class="titulo estira">Todo lo que hace</h2>
+      <div class="recorrido__cuerpo">
+        <div class="recorrido__pasos">
+          {p.grupos.map((g) => (
+            <section>
+              <h3>{g.t}</h3>
+              <ol>
+                {g.f.map((x) => { const i = funciones.findIndex((y) => y.t === x.t && y.g === g.t), a = foto(x.c[0]); return (
+                  <li class="paso" data-paso={i}>
+                    <h4>{x.t}</h4>
+                    <p>{x.d}</p>
+                    <img class:list={['paso__foto', { alta: a.alta }]} src={a.chica} width={a.w} height={a.h} loading="lazy" decoding="async" alt={`${x.t} en ${p.nombre}`} />
+                    {x.c.length > 1 && <button type="button" class="paso__mas" data-abre={pantallas.findIndex((y) => y.c === x.c[0])}>Ver las {x.c.length} pantallas</button>}
+                  </li>); })}
+              </ol>
+            </section>
+          ))}
+        </div>
+        <div class="recorrido__vidriera" aria-hidden="true">
+          {funciones.map((x, i) => { const a = foto(x.c[0]); return <img data-foto={i} class:list={[{ alta: a.alta, activa: i === 0 }]} data-src={a.src} src={i === 0 ? a.src : undefined} width={a.w} height={a.h} alt="" decoding="async" />; })}
+          <p class="recorrido__cuenta mono"><span data-cuenta>1</span> / {funciones.length}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pantallas" data-seccion="pantallas" aria-labelledby="t-pantallas">
+      <div class="caja"><h2 id="t-pantallas" class="titulo estira">Las {pantallas.length} pantallas</h2></div>
+      <div class="caja"><ul class="mosaico">
+        {pantallas.map((x, i) => <li class={x.alta ? 'alta' : ''}><button type="button" data-abre={i} data-grande={x.src} data-w={x.w} data-h={x.h} data-titulo={`${x.t} · ${x.g}`}><img src={x.chica} width={x.w} height={x.h} loading="lazy" decoding="async" alt={`${x.t}: captura de ${p.nombre}`} /></button></li>)}
+      </ul></div>
+    </section>
+
+    <section class="caja seccion dentro" data-seccion="por-dentro" aria-labelledby="t-dentro">
+      <h2 id="t-dentro" class="titulo estira">Por dentro</h2>
+      <dl class="dentro__cifras" data-grafico>
+        <div><dt>rutas</dt><dd data-contar={m.endpoints}>{f.format(m.endpoints)}</dd></div>
+        <div><dt>tablas</dt><dd data-contar={m.tablas}>{f.format(m.tablas)}</dd></div>
+        <div><dt>{m.pruebas === 1 ? 'prueba automática' : 'pruebas automáticas'}</dt><dd data-contar={m.pruebas}>{f.format(m.pruebas)}</dd></div>
+        <div><dt>líneas de código</dt><dd data-contar={m.lineas}>{f.format(m.lineas)}</dd></div>
+      </dl>
+      {p.slug === 'takana-pos' && <a class="puente" href="/proyectos/takana-pos/mcp"><b>Se conecta a cualquier IA</b><span>Tiene un servidor MCP propio con 64 herramientas. Siete modelos distintos hicieron la misma jornada de trabajo y todos resolvieron los nueve pedidos.</span><i>Ver la documentación</i></a>}
+      <div class="informe" data-informe={p.slug} data-actualizado={informe?.actualizado}>
+        {(informe?.secciones ?? []).map((s) => <section><h3>{s.titulo}</h3><div>{parrafos(s.texto ?? s.cuerpo ?? s.contenido).map((t) => <p>{t}</p>)}</div></section>)}
+      </div>
+      <button type="button" class="boton imprimir">Guardar el informe en PDF</button>
+    </section>
+
+    <a class="sigue" href={`/proyectos/${sigue.slug}`} style={`--fondo:${sigue.color.fondo};--tono:${sigue.color.tinta}`}><span class="caja"><small>Sigue</small><b>{sigue.nombre}</b></span></a>
+  </article>
+
+  <dialog class="visor" aria-label="Pantalla ampliada">
+    <div class="visor__barra"><p><b data-v="titulo"></b> <span class="mono" data-v="cuenta"></span></p><button type="button" data-v="cerrar">Cerrar</button></div>
+    <div class="visor__escena"><button type="button" data-v="antes" aria-label="Pantalla anterior">←</button><img alt="" data-v="foto" /><button type="button" data-v="despues" aria-label="Pantalla siguiente">→</button></div>
+  </dialog>
+  <script>import '../../scripts/proyecto.js';</script>
+</Base>
+
+<style>
+  .cabeza { background: var(--fondo); color: var(--tono); padding-block: clamp(30px, 5vw, 64px) clamp(40px, 6vw, 84px); }
+  h1 { font-size: clamp(3.3rem, 12.6vw, 11.6rem); font-stretch: 66%; line-height: .82; text-transform: uppercase; letter-spacing: -.02em; }
+  .cabeza__fila { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 22px 40px; margin-block: clamp(20px, 3vw, 36px); }
+  .cabeza__sub { font-size: clamp(1.2rem, 2vw, 1.7rem); line-height: 1.3; max-width: 30ch; }
+  .cabeza__enlaces { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cabeza .boton:hover { background: var(--tono); border-color: var(--tono); color: var(--fondo); }
+  .boton--marca { background: var(--marca); border-color: var(--marca); color: var(--sobre); }
+  .aviso { position: relative; } .aviso video { width: 100%; background: #000; }
+  .aviso__ver { position: absolute; left: 24px; bottom: 24px; display: inline-flex; align-items: center; gap: 12px; min-height: 60px; padding: 14px 26px; border: 0; background: var(--marca); color: var(--sobre); font-weight: 700; font-size: 1.15rem; transition: font-stretch .35s var(--salida); }
+  .aviso__ver:hover { font-stretch: 112%; } .aviso__ver span { font-weight: 450; } .aviso__ver[hidden] { display: none; }
+  @media (max-width: 560px) { .aviso__ver { position: static; width: 100%; justify-content: center; } }
+
+  .presenta { display: grid; grid-template-columns: 1.3fr 1fr; gap: 34px clamp(30px, 6vw, 96px); padding-block: clamp(48px, 7vw, 96px); }
+  .presenta__texto { font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.4; }
+  .presenta dl { display: grid; gap: 14px; align-content: start; } .presenta dt { font-weight: 700; } .presenta dd { margin: 0; color: var(--suave); }
+
+  .recorrido { padding-bottom: clamp(60px, 9vw, 130px); }
+  .recorrido__cuerpo { display: grid; grid-template-columns: minmax(270px, 1fr) 2.1fr; gap: clamp(28px, 4.5vw, 70px); margin-top: 40px; }
+  .recorrido__pasos h3 { font: 600 .85rem var(--mono); color: var(--senal); position: sticky; top: calc(var(--barra) + 1px); background: var(--papel); padding-block: 12px; z-index: 2; border-bottom: 1px solid var(--linea); }
+  .paso { min-height: 46vh; display: flex; flex-direction: column; justify-content: center; gap: 10px; align-items: flex-start; transition: opacity .35s; }
+  .paso h4 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); font-stretch: 80%; line-height: 1.02; }
+  .paso__foto { display: none; }
+  .paso__mas { background: none; border: 0; padding: 10px 0; text-decoration: underline; text-underline-offset: .2em; }
+  .recorrido__vidriera { position: sticky; top: calc(var(--barra) + 20px); height: calc(100svh - var(--barra) - 40px); background: var(--fondo); overflow: hidden; align-self: start; }
+  .recorrido__vidriera img { position: absolute; inset: 0; margin: auto; width: 92%; height: auto; max-height: 88%; object-fit: contain; clip-path: inset(100% 0 0 0); transform: translateY(28px) scale(1.03); }
+  .recorrido__vidriera img.alta { width: auto; height: 90%; }
+  .recorrido__vidriera img.pasada { clip-path: inset(0 0 100% 0); transform: translateY(-28px); }
+  .recorrido__vidriera img.activa { clip-path: inset(0); transform: none; z-index: 1; }
+  .recorrido__cuenta { position: absolute; right: 18px; bottom: 12px; color: var(--tono); z-index: 2; }
+  @media (prefers-reduced-motion: no-preference) { .recorrido__vidriera img { transition: clip-path .7s var(--salida), transform .9s var(--salida); } }
+  @media (min-width: 941px) { .recorrido__cuerpo.viva .paso:not(.actual) { opacity: .42; } }
+  @media (max-width: 940px) {
+    .recorrido__cuerpo { grid-template-columns: 1fr; } .recorrido__vidriera { display: none; } .paso { min-height: 0; padding-block: 28px; border-bottom: 1px solid var(--linea); }
+    .paso__foto { display: block; width: 100%; margin-top: 8px; } .paso__foto.alta { width: min(64%, 270px); border: 1px solid var(--linea); }
+  }
+
+  .pantallas { background: var(--papel-2); padding-block: clamp(60px, 9vw, 120px); }
+  .mosaico { columns: 4 230px; column-gap: 16px; margin-top: 40px; }
+  .mosaico li { break-inside: avoid; margin-bottom: 16px; }
+  .mosaico button { display: block; width: 100%; padding: 0; border: 0; background: var(--fondo); overflow: hidden; }
+  .mosaico img { width: 100%; max-height: 420px; object-fit: cover; object-position: 50% 0; transition: transform .7s var(--salida), opacity .3s; } .mosaico button:hover img { transform: scale(1.045); }
+  @media (max-width: 560px) { .mosaico { columns: 2 130px; column-gap: 10px; } .mosaico li { margin-bottom: 10px; } }
+
+  .dentro__cifras { display: flex; flex-wrap: wrap; gap: 20px clamp(34px, 7vw, 110px); margin-block: 40px 56px; }
+  .dentro__cifras div { display: flex; flex-direction: column-reverse; } .dentro__cifras dt { color: var(--suave); }
+  .dentro__cifras dd { margin: 0; font-size: clamp(2.6rem, 6.4vw, 5.2rem); font-weight: 800; font-stretch: 66%; line-height: 1; font-variant-numeric: tabular-nums; }
+  .puente { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 14px 40px; align-items: center; background: var(--fondo); color: var(--tono); padding: clamp(22px, 3vw, 40px); margin-bottom: 56px; text-decoration: none; }
+  .puente b { font-size: clamp(1.5rem, 2.6vw, 2.2rem); line-height: 1.05; font-stretch: 80%; } .puente i { font-style: normal; background: var(--marca); color: var(--sobre); padding: 13px 20px; font-weight: 650; }
+  @media (max-width: 860px) { .puente { grid-template-columns: 1fr; justify-items: start; } }
+  .informe section { display: grid; grid-template-columns: 1fr 2.1fr; gap: 12px clamp(28px, 4.5vw, 70px); padding-block: 26px; border-top: 1px solid var(--linea); }
+  .informe h3 { font-size: 1.3rem; font-stretch: 88%; } .informe :global(p + p) { margin-top: .9em; } .informe div { max-width: 68ch; }
+  .imprimir { margin-top: 26px; }
+  @media (max-width: 760px) { .presenta, .informe section { grid-template-columns: 1fr; } }
+
+  .sigue { display: block; background: var(--fondo); color: var(--tono); text-decoration: none; padding-block: clamp(40px, 6vw, 84px); }
+  .sigue span { display: block; } .sigue small { font-size: 1.05rem; } .sigue b { display: block; font-size: clamp(2.8rem, 10vw, 9rem); line-height: .86; text-transform: uppercase; font-stretch: 66%; letter-spacing: -.02em; transition: font-stretch .6s var(--salida); } .sigue:hover b { font-stretch: 80%; }
+
+  .visor { border: 0; padding: 0; background: #0c0b0a; color: #f4f1ea; width: 100vw; height: 100dvh; max-width: none; max-height: none; }
+  .visor[open] { display: grid; grid-template-rows: auto 1fr; } .visor::backdrop { background: #000c; }
+  .visor__barra { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 10px clamp(12px, 2vw, 28px); } .visor button { background: none; border: 1px solid #f4f1ea55; min-width: 48px; min-height: 48px; padding: 8px 16px; font-size: 1.05rem; } .visor button:hover { background: #f4f1ea; color: #0c0b0a; }
+  .visor__escena { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 0 clamp(8px, 2vw, 28px) 20px; min-height: 0; } .visor img { max-width: 100%; max-height: calc(100dvh - 100px); width: auto; margin: auto; }
+  @media (max-width: 700px) { .visor__escena { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; } .visor img { grid-column: 1 / -1; grid-row: 1; max-height: calc(100dvh - 160px); } }
+  @media print { .cabeza { background: none; color: #000; padding: 0; } h1 { font-size: 34pt; } .cabeza__enlaces, .aviso, .recorrido__vidriera, .pantallas, .sigue, .imprimir, .paso__mas, .puente { display: none; } .recorrido__cuerpo, .presenta { display: block; } .paso { min-height: 0; padding-block: 6pt; break-inside: avoid; } .paso h4 { font-size: 13pt; } .titulo { font-size: 20pt; font-stretch: 100%; } .recorrido__pasos h3 { position: static; } }
+</style>

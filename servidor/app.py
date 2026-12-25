@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import io
+import ipaddress
 import json
 import os
 import secrets
@@ -24,10 +25,12 @@ import zipfile
 from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 
-from fastapi import Body, Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi import BackgroundTasks, Body, Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from PIL import Image, ImageOps, UnidentifiedImageError
+
+import analitica
 
 # ─── Configuración ────────────────────────────────────────────────────────────
 
@@ -108,6 +111,8 @@ CREATE TABLE IF NOT EXISTS eventos (
   tipo TEXT NOT NULL CHECK (tipo IN ('informe', 'demo', 'codigo')),
   visitante TEXT NOT NULL,
   pais TEXT,
+  region TEXT,
+  ciudad TEXT,
   dispositivo TEXT
 );
 CREATE INDEX IF NOT EXISTS eventos_proyecto ON eventos (proyecto, creado);
@@ -119,6 +124,8 @@ CREATE TABLE IF NOT EXISTS visitas (
   referente TEXT,
   visitante TEXT NOT NULL,
   pais TEXT,
+  region TEXT,
+  ciudad TEXT,
   dispositivo TEXT
 );
 CREATE INDEX IF NOT EXISTS visitas_creado ON visitas (creado);
@@ -147,6 +154,12 @@ def iniciar() -> None:
     ARCHIVOS.mkdir(parents=True, exist_ok=True)
     with conexion() as c:
         c.executescript(ESQUEMA)
+        for tabla in ("eventos", "visitas"):
+            cols = {r["name"] for r in c.execute(f"PRAGMA table_info({tabla})")}
+            for col in ("region", "ciudad"):
+                if col not in cols:
+                    c.execute(f"ALTER TABLE {tabla} ADD COLUMN {col} TEXT")
+        analitica.preparar(c)
         for slug in PROYECTOS:
             c.execute("INSERT OR IGNORE INTO proyectos (slug) VALUES (?)", (slug,))
         # Sal secreta para anonimizar visitantes (se crea una vez y queda en la base).
@@ -192,6 +205,96 @@ def _normalizar_pais(pais: str | None) -> str | None:
     return pais
 
 
+def _limpiar_ubicacion(texto: str | None) -> str | None:
+    if not texto:
+        return None
+    limpio = urllib.parse.unquote(texto).strip()
+    return limpio[:80] or None
+
+
+_GEO_CACHE_TTL = 24 * 3600
+_GEO_CACHE_FAIL_TTL = 10 * 60
+_GEO_CACHE_MAX = 2000
+_geo_cache: dict[str, tuple[float, str | None, str | None, str | None]] = {}
+_geo_lock = threading.Lock()
+
+_PAISES_ES = {
+    "AR": "Argentina", "BO": "Bolivia", "BR": "Brasil", "CA": "Canadá", "CL": "Chile",
+    "CO": "Colombia", "CR": "Costa Rica", "DE": "Alemania", "EC": "Ecuador", "ES": "España",
+    "FR": "Francia", "GB": "Reino Unido", "IT": "Italia", "MX": "México", "PE": "Perú",
+    "PY": "Paraguay", "US": "Estados Unidos", "UY": "Uruguay", "VE": "Venezuela",
+}
+
+
+def _es_ip_publica(ip: str) -> bool:
+    try:
+        return ipaddress.ip_address(ip.strip()).is_global
+    except ValueError:
+        return False
+
+
+def _geolocalizar(ip: str, pais_hdr: str | None, region_hdr: str | None,
+                  ciudad_hdr: str | None) -> tuple[str | None, str | None, str | None]:
+    """Obtiene (pais, region, ciudad) desde cabeceras de Cloudflare o ip-api.com (con caché en RAM)."""
+    pais = _normalizar_pais(pais_hdr)
+    region = _limpiar_ubicacion(region_hdr)
+    ciudad = _limpiar_ubicacion(ciudad_hdr)
+    if (region and ciudad) or not _es_ip_publica(ip):
+        return pais, region, ciudad
+
+    ahora = time.time()
+    with _geo_lock:
+        cacheado = _geo_cache.get(ip)
+        if cacheado and cacheado[0] > ahora:
+            _, c_pais, c_region, c_ciudad = cacheado
+            return pais or c_pais, region or c_region, ciudad or c_ciudad
+
+    g_pais = g_region = g_ciudad = None
+    ok = False
+    try:
+        url = f"http://ip-api.com/json/{urllib.parse.quote(ip)}?fields=status,countryCode,regionName,city&lang=es"
+        req = urllib.request.Request(url, headers={"User-Agent": "matidevs-portfolio/1.0"})
+        with urllib.request.urlopen(req, timeout=2.5) as r:
+            datos = json.loads(r.read().decode("utf-8", errors="ignore"))
+        if datos.get("status") == "success":
+            g_pais = _normalizar_pais(datos.get("countryCode"))
+            g_region = _limpiar_ubicacion(datos.get("regionName"))
+            g_ciudad = _limpiar_ubicacion(datos.get("city"))
+            ok = True
+    except (OSError, ValueError):
+        pass
+
+    with _geo_lock:
+        if len(_geo_cache) >= _GEO_CACHE_MAX:
+            vencidos = [k for k, v in _geo_cache.items() if v[0] <= ahora]
+            for k in vencidos:
+                del _geo_cache[k]
+            if len(_geo_cache) >= _GEO_CACHE_MAX:
+                _geo_cache.clear()
+        ttl = _GEO_CACHE_TTL if ok else _GEO_CACHE_FAIL_TTL
+        _geo_cache[ip] = (ahora + ttl, g_pais, g_region, g_ciudad)
+
+    return pais or g_pais, region or g_region, ciudad or g_ciudad
+
+
+def _ubicacion(f: sqlite3.Row, incluir_pais: bool = False) -> str | None:
+    pais = f["pais"]
+    region = f["region"]
+    ciudad = f["ciudad"]
+    if not region and not ciudad:
+        return pais
+    if region and ciudad:
+        loc = region if region.casefold() == ciudad.casefold() else f"{region} - {ciudad}"
+    else:
+        loc = region or ciudad
+    if incluir_pais and pais:
+        nombre_pais = _PAISES_ES.get(pais, pais)
+        return f"{nombre_pais} · {loc}"
+    if pais and pais != "AR":
+        return f"{loc} ({pais})"
+    return loc
+
+
 def _dia_argentina() -> str:
     return time.strftime("%Y-%m-%d", time.gmtime(time.time() - 3 * 3600))
 
@@ -206,13 +309,13 @@ def _dispositivo(ua: str) -> str:
     return "celular" if any(x in ua for x in ("mobile", "android", "iphone", "ipad")) else "computadora"
 
 
-def registrar_evento(ip: str, ua: str, pais: str | None, proyecto: str, tipo: str) -> bool:
+def registrar_evento(ip: str, ua: str, pais: str | None, proyecto: str, tipo: str,
+                     region: str | None = None, ciudad: str | None = None) -> bool:
     """Guarda el evento; devuelve False si se ignoró (bot, inválido o repetido)."""
     if proyecto not in PROYECTOS or tipo not in TIPOS_EVENTO:
         return False
     if not ua or any(b in ua.lower() for b in BOTS):
         return False
-    pais = _normalizar_pais(pais)
     dia = _dia_argentina()
     ahora = time.time()
     with conexion() as c:
@@ -222,38 +325,54 @@ def registrar_evento(ip: str, ua: str, pais: str | None, proyecto: str, tipo: st
             (visitante, proyecto, tipo, ahora - REPETIDO_MINUTOS * 60)).fetchone()
         if repetido:
             return False
-        c.execute("INSERT INTO eventos (creado, dia, proyecto, tipo, visitante, pais, dispositivo)"
-                  " VALUES (?, ?, ?, ?, ?, ?, ?)",
-                  (ahora, dia, proyecto, tipo, visitante, pais, _dispositivo(ua)))
+    pais, region, ciudad = _geolocalizar(ip, pais, region, ciudad)
+    with conexion() as c:
+        c.execute("INSERT INTO eventos (creado, dia, proyecto, tipo, visitante, pais, region, ciudad, dispositivo)"
+                  " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                  (ahora, dia, proyecto, tipo, visitante, pais, region, ciudad, _dispositivo(ua)))
     return True
 
 
-def registrar_visita(ip: str, ua: str, pais: str | None, ruta: str, referente: str = "") -> bool:
+def registrar_visita(ip: str, ua: str, pais: str | None, ruta: str, referente: str = "",
+                     region: str | None = None, ciudad: str | None = None, datos: dict | None = None) -> bool:
     """Guarda una visita a una página del sitio; devuelve False si es bot o recarga reciente."""
     if not ua or any(b in ua.lower() for b in BOTS):
         return False
-    pais = _normalizar_pais(pais)
     ruta_limpia = _limpiar_ruta(ruta)
     ref_limpio = _limpiar_referente(referente)
     dia = _dia_argentina()
     ahora = time.time()
+    extra = analitica.extras(datos or {}, ua)
     with conexion() as c:
         visitante = _visitante(c, dia, ip, ua)
         repetido = c.execute(
-            "SELECT 1 FROM visitas WHERE visitante = ? AND ruta = ? AND creado > ?",
+            "SELECT id FROM visitas WHERE visitante = ? AND ruta = ? AND creado > ?",
             (visitante, ruta_limpia, ahora - REPETIDO_MINUTOS * 60)).fetchone()
         if repetido:
+            analitica.retomar(c, repetido["id"], extra["vista"])
             return False
-        c.execute("INSERT INTO visitas (creado, dia, ruta, referente, visitante, pais, dispositivo)"
-                  " VALUES (?, ?, ?, ?, ?, ?, ?)",
-                  (ahora, dia, ruta_limpia, ref_limpio, visitante, pais, _dispositivo(ua)))
+    pais, region, ciudad = _geolocalizar(ip, pais, region, ciudad)
+    with conexion() as c:
+        c.execute(f"INSERT INTO visitas (creado, dia, ruta, referente, visitante, pais, region, ciudad, dispositivo, visto, {', '.join(extra)})"
+                  f" VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, {', '.join('?' * len(extra))})",
+                  (ahora, dia, ruta_limpia, ref_limpio, visitante, pais, region, ciudad, _dispositivo(ua), ahora if extra["vista"] else None, *extra.values()))
     return True
+
+
+def registrar_uso(ip: str, ua: str, que: str, datos: dict) -> bool:
+    """El tiempo en la página (pulso) o algo que tocó (accion)."""
+    if not ua or any(b in ua.lower() for b in BOTS):
+        return False
+    with conexion() as c:
+        dia = _dia_argentina()
+        visitante = _visitante(c, dia, ip, ua)
+        return analitica.pulso(c, visitante, datos) if que == "pulso" else analitica.accion(c, visitante, dia, datos, PROYECTOS)
 
 
 def _contar_paises(filas) -> list:
     paises: dict[str, int] = {}
     for f in filas:
-        clave = f["pais"] or "?"
+        clave = _ubicacion(f, incluir_pais=False) or "?"
         paises[clave] = paises.get(clave, 0) + 1
     return sorted(paises.items(), key=lambda x: -x[1])[:10]
 
@@ -289,7 +408,8 @@ def estadisticas_proyectos() -> dict:
         "personas_30": len({(f["visitante"], f["dia"]) for f in recientes_30}),
         "por_dia": serie(recientes_30),
         "paises": _contar_paises(recientes_30),
-        "recientes": [{"creado": f["creado"], "proyecto": f["proyecto"], "tipo": f["tipo"], "pais": f["pais"],
+        "recientes": [{"creado": f["creado"], "proyecto": f["proyecto"], "tipo": f["tipo"],
+                       "pais": _ubicacion(f, incluir_pais=True), "region": f["region"], "ciudad": f["ciudad"],
                        "dispositivo": f["dispositivo"]} for f in filas[:25]],
         "sitio": {
             "hoy": {
@@ -317,7 +437,8 @@ def estadisticas_proyectos() -> dict:
             "referentes": _contar_campo(visitas_30, "referente", "Directo"),
             "paginas": _contar_campo(visitas_30, "ruta", "/"),
             "recientes": [{"creado": f["creado"], "ruta": f["ruta"], "referente": f["referente"],
-                           "pais": f["pais"], "dispositivo": f["dispositivo"]} for f in visitas_filas[:30]],
+                           "pais": _ubicacion(f, incluir_pais=True), "region": f["region"], "ciudad": f["ciudad"],
+                           "dispositivo": f["dispositivo"]} for f in visitas_filas[:30]],
         },
         "proyectos": {},
     }
@@ -334,7 +455,8 @@ def estadisticas_proyectos() -> dict:
             "personas_30": len({(f["visitante"], f["dia"]) for f in propias if f["creado"] >= desde_30}),
             "por_dia": serie([f for f in propias if f["creado"] >= desde_30]),
             "paises": _contar_paises(propias),
-            "recientes": [{"creado": f["creado"], "tipo": f["tipo"], "pais": f["pais"],
+            "recientes": [{"creado": f["creado"], "tipo": f["tipo"],
+                           "pais": _ubicacion(f, incluir_pais=True), "region": f["region"], "ciudad": f["ciudad"],
                            "dispositivo": f["dispositivo"]} for f in propias[:15]],
         }
     return salida
@@ -571,31 +693,52 @@ def ver(slug: str):
 
 
 @app.post("/api/evento", status_code=204)
-async def evento(request: Request):
+async def evento(request: Request, bg: BackgroundTasks):
     """Lo manda el portfolio con sendBeacon (texto plano, sin preflight). Siempre 204."""
     cuerpo = await request.body()
     if len(cuerpo) <= 1024:
         try:
             datos = json.loads(cuerpo or b"{}")
             ip = request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "")
-            registrar_evento(ip, request.headers.get("user-agent", ""), request.headers.get("cf-ipcountry"),
-                             str(datos.get("p", "")), str(datos.get("t", "")))
+            bg.add_task(
+                registrar_evento, ip, request.headers.get("user-agent", ""),
+                request.headers.get("cf-ipcountry"), str(datos.get("p", "")), str(datos.get("t", "")),
+                request.headers.get("cf-region"), request.headers.get("cf-ipcity"),
+            )
         except (ValueError, AttributeError):
             pass
     return Response(status_code=204)
 
 
 @app.post("/api/visita", status_code=204)
-async def visita(request: Request):
+async def visita(request: Request, bg: BackgroundTasks):
     """Lo manda visitas.js con sendBeacon al cargar una página del portfolio. Siempre 204."""
     cuerpo = await request.body()
     if len(cuerpo) <= 1024:
         try:
             datos = json.loads(cuerpo or b"{}")
             ip = request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "")
-            registrar_visita(ip, request.headers.get("user-agent", ""), request.headers.get("cf-ipcountry"),
-                             str(datos.get("ruta", "/")), str(datos.get("ref", "")))
+            bg.add_task(
+                registrar_visita, ip, request.headers.get("user-agent", ""),
+                request.headers.get("cf-ipcountry"), str(datos.get("ruta", "/")), str(datos.get("ref", "")),
+                request.headers.get("cf-region"), request.headers.get("cf-ipcity"), datos,
+            )
         except (ValueError, AttributeError):
+            pass
+    return Response(status_code=204)
+
+
+@app.post("/api/uso/{que}", status_code=204)
+async def uso(que: str, request: Request, bg: BackgroundTasks):
+    """Tiempo en la página y lo que se toca, también con sendBeacon. Siempre 204."""
+    cuerpo = await request.body()
+    if que in ("pulso", "accion") and len(cuerpo) <= 1024:
+        try:
+            datos = json.loads(cuerpo or b"{}")
+            if isinstance(datos, dict):
+                ip = request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "")
+                bg.add_task(registrar_uso, ip, request.headers.get("user-agent", ""), que, datos)
+        except ValueError:
             pass
     return Response(status_code=204)
 
@@ -694,6 +837,32 @@ def ver_sesion():
 @app.get("/api/admin/estadisticas", dependencies=[Depends(sesion)])
 def ver_estadisticas():
     return estadisticas_proyectos()
+
+
+@app.get("/api/admin/analitica", dependencies=[Depends(sesion)])
+def ver_analitica(dias: int = 30, desde: str | None = None, hasta: str | None = None, dispositivo: str | None = None, proyecto: str | None = None):
+    try:
+        with conexion() as c:
+            return analitica.analitica(c, _dia_argentina(), PROYECTOS, lambda f: _ubicacion(f, incluir_pais=True), dias, desde, hasta,
+                                       dispositivo or None, proyecto if proyecto in PROYECTOS else None)
+    except ValueError:
+        raise HTTPException(422, "Las fechas no son válidas.") from None
+
+
+@app.get("/api/admin/en-vivo", dependencies=[Depends(sesion)])
+def ver_en_vivo():
+    with conexion() as c:
+        return analitica.en_vivo(c)
+
+
+@app.get("/api/admin/visitas.csv", dependencies=[Depends(sesion)])
+def bajar_visitas(dias: int = 30, desde: str | None = None, hasta: str | None = None):
+    try:
+        with conexion() as c:
+            texto = analitica.en_csv(c, _dia_argentina(), dias, desde, hasta)
+    except ValueError:
+        raise HTTPException(422, "Las fechas no son válidas.") from None
+    return Response(texto, media_type="text/csv; charset=utf-8", headers={"Content-Disposition": f'attachment; filename="visitas-{_dia_argentina()}.csv"', "Cache-Control": "no-store"})
 
 
 @app.get("/api/admin/proyectos/{slug}", dependencies=[Depends(sesion)])

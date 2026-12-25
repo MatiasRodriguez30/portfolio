@@ -1,0 +1,104 @@
+---
+import n from '../datos/numeros.json';
+import { proyectos } from '../datos/proyectos.js';
+const f = new Intl.NumberFormat('es-AR');
+const cuales = proyectos.map((p) => ({ ...p, c: n.commits[p.slug], m: n.tamano[p.slug] }));
+const suma = (k) => cuales.reduce((a, p) => a + p.m[k], 0);
+const commits = cuales.reduce((a, p) => a + p.c.reduce((x, y) => x + y, 0), 0);
+const tope = Math.max(...cuales.flatMap((p) => p.c));
+const lunes = (i) => new Date(Date.parse(n.desde + 'T12:00:00Z') + i * 6048e5);
+const corta = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const mes = new Intl.DateTimeFormat('es-AR', { month: 'short', timeZone: 'UTC' });
+const meses = Array.from({ length: n.semanas }, (_, i) => i).filter((i) => i === 0 || lunes(i).getUTCMonth() !== lunes(i - 1).getUTCMonth()).filter((i, k, m) => (m[k + 1] ?? 99) - i > 2);
+const juntos = { JavaScript: 'JavaScript', TypeScript: 'TypeScript', PHP: 'PHP', Blade: 'Blade (vistas de Laravel)', Python: 'Python', Java: 'Java' };
+const lenguajes = n.lenguajes.filter(([l]) => juntos[l]);
+const mayor = lenguajes[0][1];
+const medidas = [['endpoints', 'Rutas de API y pantallas'], ['tablas', 'Tablas en la base'], ['pruebas', 'Pruebas automáticas']];
+---
+<div class="numeros">
+  <dl class="cifras" data-grafico>
+    <div><dt>commits</dt><dd data-contar={commits}>{f.format(commits)}</dd></div>
+    <div><dt>rutas</dt><dd data-contar={suma('endpoints')}>{f.format(suma('endpoints'))}</dd></div>
+    <div><dt>tablas</dt><dd data-contar={suma('tablas')}>{f.format(suma('tablas'))}</dd></div>
+    <div><dt>pruebas automáticas</dt><dd data-contar={suma('pruebas')}>{f.format(suma('pruebas'))}</dd></div>
+  </dl>
+
+  <figure class="ritmo" data-grafico>
+    <figcaption><h3>Cuándo se trabajó en cada uno</h3><p class="suave">Commits por semana, de todo el equipo.</p></figcaption>
+    <div class="ritmo__filas" style={`--n:${n.semanas}`}>
+      {cuales.map((p, r) => (
+        <div class="ritmo__fila" style={`--r:${r}`}>
+          <a href={`/proyectos/${p.slug}`}>{p.nombre}</a>
+          <div class="ritmo__barras" role="img" aria-label={`${p.nombre}: ${p.c.reduce((a, b) => a + b, 0)} commits en ${p.c.filter(Boolean).length} semanas`}>
+            {p.c.map((v, i) => <i data-dato={v ? `${p.nombre}\nSemana del ${corta.format(lunes(i))}: ${v} ${v === 1 ? 'commit' : 'commits'}` : undefined} style={`--v:${v / tope};--i:${i}`} class={v ? '' : 'cero'}></i>)}
+          </div>
+        </div>
+      ))}
+      <div class="ritmo__meses mono" aria-hidden="true">{meses.map((i) => <span style={`--i:${i}`}>{mes.format(lunes(i)).replace('.', '')}</span>)}</div>
+    </div>
+  </figure>
+
+  <div class="numeros__par">
+    <figure data-grafico>
+      <figcaption><h3>En qué está escrito</h3><p class="suave">Tamaño del código según GitHub.</p></figcaption>
+      <ul class="barras">
+        {lenguajes.map(([l, b], i) => <li style={`--v:${b / mayor};--i:${i}`} data-dato={`${juntos[l]}: ${f.format(Math.round(b / 1000))} KB`}><span>{juntos[l]}</span><b>{f.format(Math.round(b / 1000))} KB</b><i></i></li>)}
+      </ul>
+    </figure>
+    <figure data-grafico>
+      <figcaption><h3>Qué tan grande es cada uno</h3><p class="suave">Contado sobre el código, el 24/12/2026.</p></figcaption>
+      <div class="chicos">
+        {medidas.map(([k, t]) => {
+          const m = Math.max(...cuales.map((p) => p.m[k]));
+          return <div><h4>{t}</h4><ul class="barras barras--finas">{cuales.map((p, i) => <li style={`--v:${p.m[k] / m};--i:${i}`} data-dato={`${p.nombre}: ${f.format(p.m[k])}`}><span>{p.nombre}</span><b>{f.format(p.m[k])}</b><i></i></li>)}</ul></div>;
+        })}
+      </div>
+    </figure>
+  </div>
+
+  <details class="datos">
+    <summary>Ver los datos en una tabla</summary>
+    <div class="tabla"><table>
+      <thead><tr><th>Proyecto</th><th class="n">Commits</th><th class="n">Rutas</th><th class="n">Tablas</th><th class="n">Pruebas</th></tr></thead>
+      <tbody>{cuales.map((p) => <tr><td>{p.nombre}</td><td class="n">{f.format(p.c.reduce((a, b) => a + b, 0))}</td><td class="n">{f.format(p.m.endpoints)}</td><td class="n">{f.format(p.m.tablas)}</td><td class="n">{f.format(p.m.pruebas)}</td></tr>)}</tbody>
+    </table></div>
+  </details>
+</div>
+<style>
+  .numeros { display: grid; gap: clamp(48px, 7vw, 96px); }
+  h3 { font-size: 1.5rem; font-stretch: 88%; margin-bottom: 6px; } h4 { font-size: .95rem; font-weight: 650; margin-bottom: 8px; }
+  figure { margin: 0; min-width: 0; }
+  figcaption { margin-bottom: 26px; }
+  .cifras { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 20px 28px; border-block: 1px solid var(--linea); padding-block: 26px; }
+  .cifras div { display: flex; flex-direction: column-reverse; }
+  .cifras dt { color: var(--suave); }
+  .cifras dd { margin: 0; font-size: clamp(2.8rem, 7.4vw, 6rem); font-weight: 800; font-stretch: 66%; line-height: .95; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .ritmo__fila { display: grid; grid-template-columns: 178px 1fr; align-items: end; border-bottom: 1px solid var(--linea); }
+  .ritmo__fila a { padding-block: 10px; text-decoration: none; font-weight: 600; }
+  .ritmo__fila a:hover { text-decoration: underline; }
+  .ritmo__barras { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; height: 92px; align-items: end; }
+  .ritmo__barras i { height: 100%; position: relative; }
+  .ritmo__barras i::before { content: ''; position: absolute; inset: auto 0 0; height: max(3px, calc(var(--v) * 100%)); background: var(--senal); border-radius: 4px 4px 0 0; transform-origin: 50% 100%; }
+  .ritmo__barras i.cero::before { height: 0; }
+  .ritmo__barras i:hover::before { background: var(--tinta); }
+  .ritmo__meses { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; margin-left: 178px; padding-top: 8px; color: var(--suave); }
+  .ritmo__meses span { grid-column: calc(var(--i) + 1); grid-row: 1; white-space: nowrap; }
+  .numeros__par { display: grid; grid-template-columns: 1fr 1.25fr; gap: 56px clamp(32px, 6vw, 90px); }
+  .barras { display: grid; gap: 14px; }
+  .barras li { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; }
+  .barras span { font-size: .98rem; } .barras b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .barras i { grid-column: 1 / -1; height: 14px; width: calc(var(--v) * 100%); min-width: 3px; background: var(--senal); border-radius: 0 4px 4px 0; transform-origin: 0 50%; }
+  .barras li:hover i { background: var(--tinta); }
+  .barras--finas { gap: 9px; } .barras--finas i { height: 6px; } .barras--finas span, .barras--finas b { font-size: .88rem; }
+  .chicos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  @media (max-width: 1040px) { .numeros__par { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) {
+    .cifras { grid-template-columns: 1fr 1fr; justify-content: start; } .chicos { grid-template-columns: 1fr; }
+    .ritmo__fila { grid-template-columns: 1fr; } .ritmo__fila a { padding-block: 12px 0; } .ritmo__barras { height: 64px; gap: 1px; } .ritmo__meses { margin-left: 0; font-size: .7rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .espera .ritmo__barras i::before { transform: scaleY(0); } .espera .barras i { transform: scaleX(0); }
+    .dibujado .ritmo__barras i::before { transform: none; transition: transform .8s var(--salida) calc(var(--i) * 22ms + var(--r) * 90ms); }
+    .dibujado .barras i { transform: none; transition: transform 1s var(--salida) calc(var(--i) * 70ms); }
+  }
+</style>

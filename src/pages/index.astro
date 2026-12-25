@@ -1,0 +1,182 @@
+---
+import Base from '../plantillas/Base.astro';
+import Marco from '../componentes/Marco.astro';
+import Numeros from '../componentes/Numeros.astro';
+import Infra from '../componentes/Infra.astro';
+import { proyectos } from '../datos/proyectos.js';
+const letras = (t) => [...t];
+const quien = { '@context': 'https://schema.org', '@type': 'Person', name: 'Matías Rodríguez', jobTitle: 'Desarrollador backend', url: 'https://www.matidevs.site/', address: { '@type': 'PostalAddress', addressLocality: 'Mendoza', addressCountry: 'AR' }, sameAs: ['https://github.com/MatiasRodriguez30', 'https://www.linkedin.com/in/matias-rodriguez-156363229'] };
+---
+<Base titulo="Matías Rodríguez — Desarrollador backend" descripcion="Matías Rodríguez, desarrollador backend en Mendoza. Java, Spring Boot, FastAPI y sistemas que corren en producción en un servidor propio." ruta="/">
+  <script type="application/ld+json" slot="cabeza" is:inline set:html={JSON.stringify(quien)} />
+
+  <section class="portada" data-seccion="portada">
+    <div class="caja">
+      <h1>
+        <span class="solo-lector">Matías Rodríguez</span>
+        <span class="nombre" data-letras aria-hidden="true">
+          <span data-linea>{letras('MATÍAS').map((l) => <i>{l}</i>)}</span>
+          <span data-linea>{letras('RODRÍGUEZ').map((l) => <i>{l}</i>)}</span>
+        </span>
+      </h1>
+      <div class="portada__pie">
+        <p>Desarrollador backend en Mendoza. Hago APIs, servicios de identidad y sistemas de gestión, y los llevo desde el relevamiento hasta que corren en un servidor.</p>
+        <div class="portada__acciones">
+          <a class="boton boton--lleno" href="#proyectos">Ver los cinco sistemas</a>
+          <a class="boton" href="/cv.pdf" download="CV-Matias-Rodriguez.pdf" data-cv>Descargar CV</a>
+        </div>
+      </div>
+    </div>
+    <div class="cinta" aria-label="Los sistemas funcionando">
+      <ul>{proyectos.map((p) => <li><a href={`/proyectos/${p.slug}`} style={`--f:${p.color.fondo}`}><Marco slug={p.slug} alt={`${p.nombre} en uso`} /><span>{p.nombre}</span></a></li>)}</ul>
+    </div>
+  </section>
+
+  <section id="proyectos" data-seccion="proyectos">
+    <header class="caja seccion__entrada proyectos__entrada">
+      <h2 class="titulo estira">Cinco sistemas que andan</h2>
+      <p>Cada uno tiene su video, todas sus pantallas y el código. Lo que se ve son los sistemas reales con datos inventados.</p>
+    </header>
+    {proyectos.map((p) => (
+      <article class="capitulo" style={`--fondo:${p.color.fondo};--tinta:${p.color.tinta};--marca:${p.color.marca};--sobre:${p.color.sobre}`} data-proyecto={p.slug}>
+        <div class="caja capitulo__dentro">
+          <header>
+            <h3><a href={`/proyectos/${p.slug}`}>{p.nombre}</a></h3>
+            <p>{p.tipo}</p>
+          </header>
+          <a class="capitulo__marco" href={`/proyectos/${p.slug}`} aria-label={`Ver ${p.nombre} por dentro`} tabindex="-1"><Marco slug={p.slug} alt={`${p.nombre} en uso`} /></a>
+          <div class="capitulo__texto">
+            <p class="capitulo__que">{p.texto}</p>
+            <p class="capitulo__con">{p.stack.join(' · ')}</p>
+            <div class="capitulo__enlaces">
+              <a class="boton boton--marca" href={`/proyectos/${p.slug}`}>Ver todo lo que hace</a>
+              {p.enlaces.filter((e) => e.k !== 'codigo').map((e) => <a class="enlace" href={e.u} data-evento={e.k}>{e.t}</a>)}
+            </div>
+          </div>
+        </div>
+        <div class="desfile" aria-hidden="true"><div>{[0, 1].map(() => <span>{p.grupos.flatMap((g) => g.f).map((f) => <b>{f.t}</b>)}</span>)}</div></div>
+      </article>
+    ))}
+    <p class="caja legal">Todos los proyectos de esta página son demostraciones con fines de portfolio y académicos. No son servicios comerciales: se ofrecen tal cual, sin garantía de disponibilidad, y pueden cambiar o darse de baja en cualquier momento. Las marcas y nombres de terceros que aparecen pertenecen a sus dueños. No cargues datos personales reales ni sensibles en las demos.</p>
+  </section>
+
+  <section id="numeros" class="seccion caja" data-seccion="numeros">
+    <header class="seccion__entrada"><h2 class="titulo estira">Lo que hay detrás</h2></header>
+    <Numeros />
+  </section>
+
+  <section class="seccion caja" data-seccion="infra">
+    <header class="seccion__entrada"><h2 class="titulo estira">Dónde corre todo</h2><p>Los backends están en un servidor propio. Este es el camino que hace un pedido desde que tocás un botón.</p></header>
+    <Infra />
+  </section>
+
+  <section id="sobre-mi" class="seccion caja" data-seccion="sobre-mi">
+    <header class="seccion__entrada"><h2 class="titulo estira">Sobre mí</h2></header>
+    <div class="sobre">
+      <div class="sobre__texto">
+        <p>Me formé como desarrollador backend con Java y Spring, y fui sumando Python, React y el lado de la infraestructura a medida que mis proyectos lo pedían. Me interesa que el software sea seguro y fácil de mantener: modelar bien los datos, testear y automatizar el despliegue.</p>
+        <p>Fui ayudante de cátedra y tutor en la UTN, así que explicar lo técnico con palabras simples es algo que hago seguido. Ahora estoy profundizando en testing, CI/CD y seguridad.</p>
+        <p class="abierto">Abierto a oportunidades</p>
+      </div>
+      <div>
+        <h3>Formación</h3>
+        <ul class="lista">
+          <li>Ingeniería en Sistemas de Información, 4.º año — UTN FRM</li>
+          <li>Desarrollo de Software para Gestión Hospitalaria — Hospital Universitario UNCuyo (120&nbsp;h)</li>
+          <li>Ayudante de cátedra: Algoritmos y Estructuras de Datos, Análisis de Sistemas</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Herramientas</h3>
+        <ul class="lista">
+          <li>Java, Spring Boot, Spring Security, JPA/Hibernate</li>
+          <li>Python, FastAPI, SQLAlchemy</li>
+          <li>PostgreSQL, SQLite, Docker</li>
+          <li>React, Next.js, TypeScript</li>
+          <li>GitHub Actions, Cypress, UML, Scrum</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="contacto" class="contacto" data-seccion="contacto">
+    <div class="caja">
+      <h2 class="titulo estira">¿Tenés un proyecto? Escribime.</h2>
+      <a class="contacto__mail" href="mailto:l390585@gmail.com" data-contacto="mail">l390585@gmail.com</a>
+      <ul>
+        <li><a href="https://www.linkedin.com/in/matias-rodriguez-156363229" rel="me" data-contacto="linkedin">LinkedIn</a></li>
+        <li><a href="https://github.com/MatiasRodriguez30" rel="me" data-contacto="github">GitHub</a></li>
+        <li><a href="/cv.pdf" download="CV-Matias-Rodriguez.pdf" data-cv>CV en PDF</a></li>
+      </ul>
+    </div>
+  </section>
+  <script>import '../scripts/letras.js';</script>
+</Base>
+
+<style>
+  .portada { overflow: clip; padding-top: clamp(22px, 4vh, 44px); }
+  .nombre { display: block; font-weight: 800; font-size: 21vw; line-height: .8; letter-spacing: -.012em; user-select: none; white-space: nowrap; }
+  .nombre[data-lista] { animation: entrar .9s var(--salida) both; }
+  .nombre span { display: flex; } .nombre i { font-style: normal; font-stretch: 78%; flex: none; }
+  .nombre span:first-child { padding-top: .06em; }
+  @media (min-width: 700px) { .nombre { font-size: min(18vw, 270px); } }
+  @keyframes entrar { from { transform: translateY(.12em) scaleY(.7); opacity: 0; } }
+  .portada__pie { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px 48px; align-items: end; margin-top: clamp(20px, 3vh, 36px); }
+  .portada__pie p { font-size: clamp(1.1rem, 1.5vw, 1.35rem); line-height: 1.45; max-width: 46ch; }
+  .portada__acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+  .cinta { margin-top: clamp(28px, 5vh, 56px); padding-block: 10px 40px; }
+  .cinta ul { display: flex; gap: 18px; padding-left: var(--margen); width: max-content; }
+  .cinta li { width: clamp(250px, 33vw, 540px); }
+  .cinta a { display: block; text-decoration: none; font-weight: 650; }
+  .cinta :global(video) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--f); }
+  .cinta a span { display: block; padding-top: 10px; }
+  .cinta a:hover span { text-decoration: underline; }
+  @media (max-width: 820px) { .portada__pie { grid-template-columns: 1fr; } .cinta { overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: var(--margen); scrollbar-width: none; } .cinta li { scroll-snap-align: start; } }
+
+  .proyectos__entrada { padding-top: clamp(70px, 10vw, 130px); }
+  .capitulo { background: var(--fondo); color: var(--tinta); overflow: clip; display: flex; flex-direction: column; }
+  .capitulo__dentro { flex: 1; display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(22px, 3.4vh, 40px) 24px; align-content: center; padding-block: clamp(40px, 6vh, 72px) clamp(24px, 4vh, 40px); }
+  .capitulo header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 6px 30px; }
+  .capitulo h3 { font-size: clamp(3rem, 9.4vw, 8.4rem); font-stretch: 66%; text-transform: uppercase; line-height: .84; letter-spacing: -.02em; }
+  .capitulo h3 a { text-decoration: none; transition: font-stretch .6s var(--salida); display: inline-block; }
+  .capitulo h3 a:hover { font-stretch: 78%; }
+  .capitulo header p { font-size: 1.1rem; padding-bottom: .5em; }
+  .capitulo__marco { grid-column: 1 / 9; align-self: start; }
+  .capitulo__marco :global(video) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; box-shadow: 0 30px 70px #0006; }
+  .capitulo__texto { grid-column: 9 / -1; display: grid; gap: 20px; align-content: start; }
+  .capitulo:nth-of-type(even) .capitulo__marco { grid-column: 5 / -1; order: 2; } .capitulo:nth-of-type(even) .capitulo__texto { grid-column: 1 / 5; order: 1; }
+  .capitulo__que { font-size: clamp(1.05rem, 1.35vw, 1.25rem); line-height: 1.5; }
+  .capitulo__con { font: 500 .85rem/1.6 var(--mono); opacity: .82; }
+  .capitulo__enlaces { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+  .boton--marca { background: var(--marca); border-color: var(--marca); color: var(--sobre); } .boton--marca:hover { background: transparent; color: var(--tinta); border-color: var(--tinta); }
+  .enlace { padding-block: 10px; }
+  .desfile { border-top: 1px solid color-mix(in srgb, var(--tinta) 28%, transparent); padding-block: 15px; font-size: clamp(1.1rem, 1.7vw, 1.5rem); font-stretch: 78%; white-space: nowrap; overflow: clip; }
+  .desfile div { display: flex; width: max-content; } .desfile span { display: flex; } .desfile b { font-weight: 600; padding-right: 1.9em; }
+  .legal { font-size: .88rem; line-height: 1.55; color: var(--suave); padding-top: 28px; } .legal { max-width: calc(78ch + var(--margen) * 2); margin-left: max(0px, calc((100vw - var(--ancho)) / 2)); }
+
+  @keyframes desfilar { to { transform: translateX(-50%); } }
+  @keyframes levantar { from { transform: perspective(1400px) translateY(120px) rotateX(24deg) scale(.84); } to { transform: perspective(1400px); } }
+  @keyframes correr { from { transform: translateX(0); } to { transform: translateX(-38%); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .desfile div { animation: desfilar 46s linear infinite; } .capitulo:hover .desfile div { animation-play-state: paused; }
+    @supports (animation-timeline: view()) {
+      .capitulo__marco :global(video) { animation: levantar linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; transform-origin: 50% 100%; }
+      @media (min-width: 821px) { .cinta { rotate: -1.6deg; margin-inline: -20px; } .cinta ul { animation: correr linear both; animation-timeline: scroll(root); animation-range: 0 110vh; } }
+    }
+    @media (min-width: 1000px) and (min-height: 720px) { .capitulo { position: sticky; top: var(--barra); min-height: calc(100svh - var(--barra)); } }
+  }
+  @media (max-width: 999px) { .capitulo__marco, .capitulo__texto, .capitulo:nth-of-type(even) .capitulo__marco, .capitulo:nth-of-type(even) .capitulo__texto { grid-column: 1 / -1; order: 0; } }
+
+  .sobre { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 40px clamp(28px, 5vw, 72px); }
+  .sobre__texto { display: grid; gap: 18px; font-size: 1.15rem; align-content: start; }
+  .sobre h3 { font-size: 1.15rem; margin-bottom: 14px; }
+  .lista li { padding-block: 11px; border-top: 1px solid var(--linea); line-height: 1.45; }
+  .abierto { font-weight: 700; display: flex; gap: 10px; align-items: center; } .abierto::before { content: ''; width: 11px; height: 11px; border-radius: 50%; background: #2f9e5b; }
+  @media (max-width: 960px) { .sobre { grid-template-columns: 1fr; } }
+
+  .contacto { background: var(--senal); color: var(--sobre-senal); padding-block: clamp(70px, 10vw, 130px); }
+  .contacto__mail { display: inline-block; margin-top: 34px; font-size: clamp(1.7rem, 5.4vw, 4.4rem); font-weight: 700; font-stretch: 74%; line-height: 1.1; text-decoration-thickness: 3px; transition: font-stretch .6s var(--salida); }
+  .contacto__mail:hover { font-stretch: 100%; text-decoration-thickness: 3px; }
+  .contacto ul { display: flex; flex-wrap: wrap; gap: 10px 32px; margin-top: 34px; font-size: 1.15rem; } .contacto li a { display: inline-block; padding-block: 8px; }
+  .contacto :focus-visible { outline-color: currentColor; }
+</style>

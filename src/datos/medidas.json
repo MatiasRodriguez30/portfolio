@@ -1,0 +1,582 @@
+{
+"takana-pos/ajustes-categorias": [
+1600,
+1067
+],
+"takana-pos/ajustes-comprobante": [
+1600,
+1067
+],
+"takana-pos/ajustes-ia": [
+1600,
+1067
+],
+"takana-pos/ajustes-modulos": [
+1600,
+1067
+],
+"takana-pos/asistente-accion": [
+1600,
+1067
+],
+"takana-pos/asistente-pensando": [
+1600,
+1067
+],
+"takana-pos/asistente": [
+1600,
+1067
+],
+"takana-pos/atajos": [
+1600,
+1067
+],
+"takana-pos/aumento": [
+1600,
+1067
+],
+"takana-pos/caja-cierre": [
+1600,
+1067
+],
+"takana-pos/caja-historial": [
+1600,
+1067
+],
+"takana-pos/caja": [
+1600,
+1067
+],
+"takana-pos/clientes": [
+1600,
+1067
+],
+"takana-pos/cobrar": [
+1600,
+1067
+],
+"takana-pos/compras-historial": [
+1600,
+1067
+],
+"takana-pos/compras": [
+1600,
+1067
+],
+"takana-pos/etiquetas": [
+1600,
+1067
+],
+"takana-pos/filtros": [
+1600,
+1067
+],
+"takana-pos/login": [
+1600,
+1067
+],
+"takana-pos/movil-caja": [
+780,
+1688
+],
+"takana-pos/movil-clientes": [
+780,
+1688
+],
+"takana-pos/movil-panel": [
+780,
+1688
+],
+"takana-pos/movil-productos": [
+780,
+1688
+],
+"takana-pos/movil-stock": [
+780,
+1688
+],
+"takana-pos/movil-vender": [
+780,
+1688
+],
+"takana-pos/movil-ventas": [
+780,
+1688
+],
+"takana-pos/oscuro-panel": [
+1600,
+1067
+],
+"takana-pos/oscuro-stock": [
+1600,
+1067
+],
+"takana-pos/oscuro-vender": [
+1600,
+1067
+],
+"takana-pos/panel-90": [
+1600,
+1067
+],
+"takana-pos/panel-completo": [
+1600,
+1067
+],
+"takana-pos/panel": [
+1600,
+1067
+],
+"takana-pos/precios": [
+1600,
+1067
+],
+"takana-pos/producto-ficha": [
+1600,
+1067
+],
+"takana-pos/productos": [
+1600,
+1067
+],
+"takana-pos/proveedores": [
+1600,
+1067
+],
+"takana-pos/stock-abrir-bolsa": [
+1600,
+1067
+],
+"takana-pos/stock-contar": [
+1600,
+1067
+],
+"takana-pos/stock-donde-lista": [
+1600,
+1067
+],
+"takana-pos/stock-faltantes": [
+1600,
+1067
+],
+"takana-pos/stock-fotos-revision": [
+1600,
+1067
+],
+"takana-pos/stock-fotos": [
+1600,
+1067
+],
+"takana-pos/stock-lugares": [
+1600,
+1067
+],
+"takana-pos/stock-movimientos": [
+1600,
+1067
+],
+"takana-pos/stock": [
+1600,
+1067
+],
+"takana-pos/vender-busqueda": [
+1600,
+1067
+],
+"takana-pos/vender-cliente": [
+1600,
+1067
+],
+"takana-pos/vender": [
+1600,
+1067
+],
+"takana-pos/ventas-anular": [
+1600,
+1067
+],
+"takana-pos/ventas": [
+1600,
+1067
+],
+"quepuedocursar/admin": [
+1600,
+1044
+],
+"quepuedocursar/agenda": [
+1600,
+1044
+],
+"quepuedocursar/camino": [
+1600,
+1044
+],
+"quepuedocursar/carrera": [
+1600,
+1044
+],
+"quepuedocursar/compartir": [
+1600,
+1044
+],
+"quepuedocursar/cuenta": [
+1600,
+1044
+],
+"quepuedocursar/grupo": [
+1600,
+1044
+],
+"quepuedocursar/hoy": [
+1600,
+1044
+],
+"quepuedocursar/ingreso": [
+1600,
+1044
+],
+"quepuedocursar/mapa": [
+1600,
+1044
+],
+"quepuedocursar/materia": [
+1600,
+1044
+],
+"quepuedocursar/movil-agenda": [
+780,
+1688
+],
+"quepuedocursar/movil-camino": [
+780,
+1688
+],
+"quepuedocursar/movil-carrera": [
+780,
+1688
+],
+"quepuedocursar/movil-hoy": [
+780,
+1688
+],
+"quepuedocursar/perfil-publico": [
+1600,
+1044
+],
+"quepuedocursar/ranking": [
+1600,
+1044
+],
+"pala/admin-carreras": [
+1600,
+1044
+],
+"pala/admin-conexiones": [
+1600,
+1044
+],
+"pala/admin-empresas": [
+1600,
+1044
+],
+"pala/admin-estados": [
+1600,
+1044
+],
+"pala/admin-reporte": [
+1600,
+1044
+],
+"pala/admin-reportes": [
+1600,
+1044
+],
+"pala/admin-solicitud": [
+1600,
+1044
+],
+"pala/admin-solicitudes": [
+1600,
+1044
+],
+"pala/admin-tablero": [
+1600,
+1044
+],
+"pala/admin-tipos-aviso": [
+1600,
+1044
+],
+"pala/admin-usuarios": [
+1600,
+1044
+],
+"pala/aviso-detalle": [
+1600,
+1044
+],
+"pala/aviso-nuevo": [
+1600,
+1044
+],
+"pala/avisos": [
+1600,
+1044
+],
+"pala/inicio": [
+1600,
+1044
+],
+"pala/movil-avisos": [
+780,
+1688
+],
+"pala/movil-postulaciones": [
+780,
+1688
+],
+"pala/notificaciones": [
+1600,
+1044
+],
+"pala/perfil-carreras": [
+1600,
+1044
+],
+"pala/perfil-cv": [
+1600,
+1044
+],
+"pala/perfil": [
+1600,
+1044
+],
+"pala/postulaciones": [
+1600,
+1044
+],
+"pala/reclutador-avisos": [
+1600,
+1044
+],
+"pala/reclutador-citar": [
+1600,
+1044
+],
+"pala/reclutador-empresas": [
+1600,
+1044
+],
+"pala/reclutador-postulaciones": [
+1600,
+1044
+],
+"pala/reclutador-revisar": [
+1600,
+1044
+],
+"pala/reclutador": [
+1600,
+1044
+],
+"seguridad/ingreso": [
+1600,
+1044
+],
+"seguridad/rol-dark": [
+1600,
+1044
+],
+"seguridad/rol-light": [
+1600,
+1044
+],
+"seguridad/roles-dark": [
+1600,
+1044
+],
+"seguridad/roles-light": [
+1600,
+1044
+],
+"seguridad/sistema-dark": [
+1600,
+1044
+],
+"seguridad/sistema-light": [
+1600,
+1044
+],
+"startmed/admin-personas": [
+1600,
+1044
+],
+"startmed/admin-usuarios": [
+1600,
+1044
+],
+"startmed/admin": [
+1600,
+1044
+],
+"startmed/agenda": [
+1600,
+1044
+],
+"startmed/anestesista": [
+1600,
+1044
+],
+"startmed/auditoria": [
+1600,
+1044
+],
+"startmed/catalogo": [
+1600,
+1044
+],
+"startmed/cirugia-autorizacion": [
+1600,
+1044
+],
+"startmed/cirugia-estudios": [
+1600,
+1044
+],
+"startmed/cirugia-evaluacion": [
+1600,
+1044
+],
+"startmed/cirugia-hemoderivados": [
+1600,
+1044
+],
+"startmed/cirugia-materiales": [
+1600,
+1044
+],
+"startmed/cirugia-nueva": [
+1600,
+1044
+],
+"startmed/cirugia-preparacion": [
+1600,
+1044
+],
+"startmed/cirugia-profilaxis": [
+1600,
+1044
+],
+"startmed/cirugia-resumen": [
+1600,
+1044
+],
+"startmed/cirugia": [
+1600,
+1044
+],
+"startmed/cirugias": [
+1600,
+1044
+],
+"startmed/cirujano-agenda": [
+1600,
+1044
+],
+"startmed/cirujano-historial": [
+1600,
+1044
+],
+"startmed/cirujano": [
+1600,
+1044
+],
+"startmed/consentimiento": [
+1600,
+1044
+],
+"startmed/consentimientos": [
+1600,
+1044
+],
+"startmed/cuestionario": [
+1600,
+1044
+],
+"startmed/direccion-completa": [
+1600,
+1438
+],
+"startmed/direccion": [
+1600,
+1044
+],
+"startmed/doble-factor": [
+1600,
+1044
+],
+"startmed/evaluacion": [
+1600,
+1044
+],
+"startmed/evaluar": [
+1600,
+1044
+],
+"startmed/paciente": [
+1600,
+1044
+],
+"startmed/pacientes": [
+1600,
+1044
+],
+"startmed/portal-cirugia": [
+780,
+1688
+],
+"startmed/portal-consentimiento": [
+780,
+1688
+],
+"startmed/portal-estudios": [
+780,
+1688
+],
+"startmed/portal-historial": [
+780,
+1688
+],
+"startmed/portal-perfil": [
+780,
+1688
+],
+"startmed/portal-preanestesica": [
+780,
+1688
+],
+"startmed/portal-preparacion": [
+780,
+1688
+],
+"startmed/portal": [
+780,
+1688
+],
+"startmed/precios-material": [
+1600,
+1044
+],
+"startmed/precios": [
+1600,
+1044
+],
+"startmed/tablero": [
+1600,
+1044
+],
+"startmed/vista-paciente": [
+1600,
+1044
+]
+}

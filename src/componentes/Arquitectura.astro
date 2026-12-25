@@ -1,0 +1,133 @@
+---
+// El diagrama de arquitectura: va último en la página de cada proyecto. Un mismo HTML sirve para el plano (pantallas anchas) y para las fichas apiladas (celular).
+import { arquitectura } from '../datos/arquitectura.js';
+const { slug } = Astro.props;
+const { alto, texto, zonas, casa, piezas, lineas } = arquitectura[slug];
+const ANCHO = 1160, ARRIBA = 4;
+const caja = Object.fromEntries(piezas.map((p) => [p.id, p]));
+caja.casa = { x: casa.x, y: ARRIBA, w: casa.w, h: alto - ARRIBA, t: zonas.casa };
+const n = (v) => +v.toFixed(1);
+const punta = (r, dx = 0, dy = 0) => { const [id, l] = r.split('.'), c = caja[id]; return { id, l, x: n(l === 'd' ? c.x + c.w : l === 'i' ? c.x : c.x + c.w / 2 + dx), y: n(l === 'b' ? c.y + c.h : l === 'a' ? c.y : c.y + c.h / 2 + dy) }; };
+function camino(p) { // une los puntos con esquinas redondeadas
+  let d = `M${p[0].x} ${p[0].y}`;
+  for (let i = 1; i < p.length; i++) {
+    const a = p[i - 1], b = p[i], c = p[i + 1];
+    if (!c) { d += `L${b.x} ${b.y}`; continue; }
+    const r = Math.min(9, Math.hypot(b.x - a.x, b.y - a.y) / 2, Math.hypot(c.x - b.x, c.y - b.y) / 2), s = (o) => { const l = Math.hypot(o.x - b.x, o.y - b.y) || 1; return `${n(b.x + ((o.x - b.x) / l) * r)} ${n(b.y + ((o.y - b.y) / l) * r)}`; };
+    d += `L${s(a)}Q${b.x} ${b.y} ${s(c)}`;
+  }
+  return d;
+}
+const cables = lineas.map((l) => {
+  const a = punta(l.de, l.dx, l.dy), z = punta(l.a, l.dx2, l.dy2);
+  const vertical = 'ab'.includes(a.l), recta = vertical ? Math.abs(a.x - z.x) < 1 : Math.abs(a.y - z.y) < 1;
+  if (l.a.startsWith('casa')) z.y = a.y;
+  let p = [a, z];
+  if (!(recta || l.a.startsWith('casa'))) { if (vertical) { const m = n((a.y + z.y) / 2); p = [a, { x: a.x, y: m }, { x: z.x, y: m }, z]; } else { const m = l.mx ?? n((a.x + z.x) / 2); p = [a, { x: m, y: a.y }, { x: m, y: z.y }, z]; } }
+  // El rótulo va en el primer tramo, del lado de afuera
+  const q = p[1], rot = l.codo ? { x: q.x + 2, y: n((q.y + p[2].y) / 2), v: true } : vertical ? { x: a.x, y: n((a.y + q.y) / 2), v: true } : { x: n((a.x + q.x) / 2), y: a.y, v: false };
+  return { ...l, d: camino(p), rot, clara: caja[a.id].z === 'casa' && caja[z.id].z === 'casa', id: a.id, va: z.id };
+});
+const vecinos = (id) => cables.filter((c) => c.id === id && caja[c.va]).map((c) => ({ t: caja[c.va].t, r: [c.t, c.b].filter(Boolean).join(', ') }));
+const orden = Object.keys(zonas);
+const dibujos = {
+  pantalla: 'M3 4h18v12H3zM9 20h6M12 16v4', celular: 'M7 2h10v20H7zM11 18.5h2', chispa: 'M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z', ventana: 'M3 4h18v16H3zM3 9h18M6 6.5h.01M9 6.5h.01', enchufe: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4',
+  nube: 'M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.3 1.2A3.5 3.5 0 0 1 17.5 18z', reloj: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3.5 2', motor: 'M4 4h16v6H4zM4 14h16v6H4zM7.5 7h.01M7.5 17h.01M11 7h6M11 17h6', base: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+  lupa: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5L21 21', voz: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21', mensaje: 'M3 5h18v12H11l-5 4v-4H3z', correo: 'M3 5h18v14H3zM3 6l9 7 9-7', rama: 'M7 4v16M7 14c0-4 10-2 10-7M7 2.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M17 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M7 18.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3',
+  persona: 'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7', llave: 'M8 9a5 5 0 1 0 0 10A5 5 0 0 0 8 9M11.5 10.5L20 2M16 6l3 3', imagen: 'M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M15.5 8.5h.01', carpeta: 'M3 5h7l2 3h9v12H3z',
+};
+---
+<div class="arq" style={`--alto:${alto}`} data-grafico data-arq>
+  <p class="arq__texto">{texto}</p>
+  <div class="plano">
+    <svg viewBox={`0 0 ${ANCHO} ${alto}`} aria-hidden="true" focusable="false">
+      <defs>{['', 'c'].map((k) => <marker id={`punta${k}`} class:list={['punta', k && 'punta--clara']} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 .5L7.5 4 0 7.5z" /></marker>)}<clipPath id="adentro"><rect x={casa.x} y={ARRIBA} width={casa.w} height={alto - ARRIBA} /></clipPath></defs>
+      <rect class="terreno" x={casa.x} y={ARRIBA} width={casa.w} height={alto - ARRIBA} />
+      {cables.map((c, i) => (
+        <g class:list={['cable', { clara: c.clara, aparte: c.aparte }]} style={`--n:${i}`} data-de={c.id} data-a={c.va}>
+          <path class="cable__linea" d={c.d} pathLength={c.aparte ? undefined : 1} marker-end={`url(#punta${c.clara ? 'c' : ''})`} />
+          {!c.clara && <path class="cable__linea cable__linea--dentro" d={c.d} pathLength={c.aparte ? undefined : 1} marker-end="url(#puntac)" clip-path="url(#adentro)" />}
+          {!c.aparte && <path class="cable__pulso" d={c.d} />}
+        </g>
+      ))}
+      {cables.filter((c) => c.t || c.b).map((c) => (
+        <g class:list={['rotulo', { clara: c.clara }]} data-de={c.id} data-a={c.va}>
+          {c.t && <text x={c.rot.v ? c.rot.x - 9 : c.rot.x} y={c.rot.v ? c.rot.y + 4 : c.rot.y - 8} text-anchor={c.rot.v ? 'end' : 'middle'}>{c.t}</text>}
+          {c.b && <text x={c.rot.v ? c.rot.x + 9 : c.rot.x} y={c.rot.v ? c.rot.y + 4 : c.rot.y + 18} text-anchor={c.rot.v ? 'start' : 'middle'}>{c.b}</text>}
+        </g>
+      ))}
+    </svg>
+    <div class="zonas">
+      {orden.map((z) => { const suyas = piezas.filter((p) => p.z === z), x = z === 'casa' ? casa.x + 18 : Math.min(...suyas.map((p) => p.x)); return (
+        <section class:list={['zona', { 'zona--casa': z === 'casa' }]}>
+          <h3 style={`--x:${x};--y:20`}>{zonas[z]}</h3>
+          <ul>
+            {suyas.map((p) => { const van = vecinos(p.id); return (
+              <li class:list={['pieza', { aparte: p.aparte }]} style={`--x:${p.x};--y:${p.y};--w:${p.w};--h:${p.h}`} data-pieza={p.id}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={dibujos[p.i]} /></svg>
+                <h4>{p.t}</h4>
+                <p class="pieza__con">{p.s}</p>
+                {p.m && <p class="pieza__partes">{p.m.map((m) => <span>{m}</span>)}</p>}
+                {p.d && <p class="pieza__que">{p.d}</p>}
+                {van.length > 0 && <p class="pieza__va"><span class="solo-lector">Se conecta con </span>{van.map((v, i) => <Fragment>{i > 0 && ' '}<span>{v.t}{v.r && ` (${v.r})`}</span></Fragment>)}</p>}
+              </li>); })}
+          </ul>
+        </section>); })}
+    </div>
+  </div>
+  {piezas.some((p) => p.aparte) && <p class="arq__clave"><i></i>Línea cortada: va aparte del uso diario.</p>}
+</div>
+
+<style>
+  .arq { container-type: inline-size; } .plano { --u: calc(100cqw / 1160); }
+  .arq__texto { max-width: 62ch; font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.5; margin-block: 26px 44px; }
+  .arq__clave { display: flex; align-items: center; gap: 12px; margin-top: 26px; color: var(--suave); font-size: .95rem; } .arq__clave i { flex: none; width: 34px; border-top: 2px dashed currentColor; }
+  .plano > svg { display: none; }
+  h3 { font-size: 1.05rem; font-weight: 700; font-stretch: 90%; line-height: 1.2; }
+  .pieza { position: relative; background: var(--papel); border: 1.5px solid var(--tinta); padding: 14px 16px 14px 52px; transition: opacity .25s, border-color .25s; }
+  .pieza.aparte { border-style: dashed; }
+  .pieza > svg { position: absolute; left: 16px; top: 15px; width: 22px; height: 22px; fill: none; stroke: var(--senal); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .pieza h4 { font-size: 1.12rem; font-weight: 750; font-stretch: 88%; line-height: 1.2; }
+  .pieza__con { font: 500 .82rem/1.4 var(--mono); color: var(--suave); }
+  .pieza__que { font-size: .95rem; line-height: 1.4; margin-top: 5px; }
+  .pieza__partes { display: flex; flex-wrap: wrap; gap: 5px 6px; margin-top: 9px; } .pieza__partes span { font: 500 .78rem/1.3 var(--mono); padding: 3px 7px; background: color-mix(in srgb, var(--tono) 13%, transparent); }
+  .pieza__va { margin-top: 9px; font: 500 .82rem/1.5 var(--mono); } .pieza__va > span:not(.solo-lector) { display: block; } .pieza__va > span:not(.solo-lector)::before { content: '→ '; }
+  .zona--casa .pieza { background: transparent; border-color: color-mix(in srgb, var(--tono) 55%, transparent); color: var(--tono); } .zona--casa .pieza > svg { stroke: var(--marca); } .zona--casa .pieza__con { color: inherit; opacity: .82; }
+
+  /* Fichas apiladas: celular y pantallas angostas */
+  @container (max-width: 919px) {
+    .zonas { display: grid; gap: 40px; } .zona { position: relative; } .zona ul { display: grid; gap: 12px; margin-top: 14px; }
+    .zona + .zona::before { content: ''; position: absolute; left: 26px; top: -34px; height: 26px; border-left: 2px solid var(--tinta); }
+    .zona--casa { background: var(--fondo); color: var(--tono); padding: 20px 16px; } .zona--casa h3 { color: inherit; }
+  }
+  @container (min-width: 560px) and (max-width: 919px) { .zona ul { grid-template-columns: 1fr 1fr; } }
+
+  /* El plano */
+  @container (min-width: 920px) {
+    .plano { position: relative; height: calc(var(--alto) * var(--u)); }
+    .plano > svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .terreno { fill: var(--fondo); stroke: color-mix(in srgb, var(--tono) 26%, var(--fondo)); stroke-width: 1; }
+    h3 { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); font-size: calc(15.5 * var(--u)); white-space: nowrap; } .zona--casa h3 { color: var(--tono); }
+    .pieza { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); padding: calc(10 * var(--u)) calc(9 * var(--u)) 0 calc(38 * var(--u)); }
+    .zona--casa .pieza { background: var(--fondo); }
+    .pieza > svg { left: calc(11 * var(--u)); top: calc(11 * var(--u)); width: calc(18.5 * var(--u)); height: calc(18.5 * var(--u)); }
+    .pieza h4 { font-size: calc(16.5 * var(--u)); } .pieza__con { font-size: calc(11.5 * var(--u)); line-height: 1.45; } .pieza__que { font-size: calc(13.2 * var(--u)); line-height: 1.32; margin-top: calc(4 * var(--u)); }
+    .pieza__partes { margin-top: calc(8 * var(--u)); gap: calc(5 * var(--u)); } .pieza__partes span { font-size: calc(11.3 * var(--u)); padding: calc(2.5 * var(--u)) calc(6 * var(--u)); }
+    .pieza__va { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .cable path { fill: none; } .cable__linea { stroke: var(--tinta); stroke-width: 1.6; } .cable.clara .cable__linea, .cable__linea--dentro { stroke: var(--tono); } .cable.aparte .cable__linea { stroke-dasharray: 6 5; }
+    .cable__pulso { stroke: var(--senal); stroke-width: 6.5; stroke-linecap: round; stroke-dasharray: 0 150; opacity: 0; } .cable.clara .cable__pulso { stroke: var(--marca); }
+    .punta { fill: var(--tinta); } .punta--clara { fill: var(--tono); }
+    .rotulo text { font: 500 11.3px var(--mono); fill: var(--tinta); } .rotulo.clara text { fill: var(--tono); }
+    .cable, .rotulo { transition: opacity .25s; }
+    /* Al señalar una pieza queda sólo lo que se conecta con ella */
+    .plano.mira .pieza:not(.junto), .plano.mira .cable:not(.junto), .plano.mira .rotulo:not(.junto) { opacity: .2; }
+    @media (prefers-reduced-motion: no-preference) {
+      .arq.dibujado .cable__pulso { opacity: 1; animation: pasar 3.2s linear calc(var(--n) * -.41s) infinite; }
+      .arq.espera:not(.dibujado) .cable:not(.aparte) .cable__linea { stroke-dasharray: 1; stroke-dashoffset: 1; marker-end: none; }
+      .arq.dibujado .cable:not(.aparte) .cable__linea { animation: trazar 1.1s var(--salida) both; }
+    }
+  }
+  @keyframes trazar { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+  @keyframes pasar { from { stroke-dashoffset: 150; } to { stroke-dashoffset: 0; } }
+  @media print { .arq__clave, .arq__texto { color: #000; } .cable__pulso { display: none; } .pieza { break-inside: avoid; } .arq * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>

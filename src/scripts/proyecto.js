@@ -30,8 +30,11 @@ let x0 = 0; visor.addEventListener('touchstart', (e) => (x0 = e.touches[0].clien
 visor.addEventListener('touchend', (e) => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 50) mostrar(actual + (d < 0 ? 1 : -1)); }, { passive: true });
 
 const video = $('[data-aviso]'), ver = $('.aviso__ver');
-ver.addEventListener('click', () => { video.play(); video.focus(); });
-video.addEventListener('play', () => (ver.hidden = true)); video.addEventListener('ended', () => { ver.hidden = false; video.load(); });
+// Hasta que arranca se ve sólo la portada: los controles del navegador aparecen al reproducir. Sin JavaScript quedan los controles de siempre.
+const portada = (si) => { ver.hidden = !si; video.controls = !si; };
+portada(true);
+ver.addEventListener('click', () => { portada(false); video.focus(); video.play(); });
+video.addEventListener('play', () => portada(false)); video.addEventListener('ended', () => { const foco = document.activeElement === video; portada(true); video.load(); if (foco) ver.focus({ preventScroll: true }); });
 
 $('.imprimir').addEventListener('click', () => print());
 

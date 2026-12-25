@@ -28,7 +28,7 @@ const parrafos = (t) => String(t || '').split(/\n\s*\n/).map((x) => x.trim()).fi
       </div>
       <div class="caja"><div class="aviso">
         <video controls playsinline preload="none" poster={`/videos/${p.slug}.webp`} width="1920" height="1080" data-aviso><source src={`/videos/${p.slug}.mp4`} type="video/mp4" /></video>
-        <button type="button" class="aviso__ver"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 3.5v17l15-8.5z"/></svg>Ver el video <span>con sonido</span></button>
+        <button type="button" class="aviso__ver" aria-label={`Reproducir el video de ${p.nombre}, con sonido`} hidden><i class:list={{ claro: p.portadaOscura }}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4v16l13-8z"/></svg></i></button>
       </div></div>
     </header>
 
@@ -108,9 +108,10 @@ const parrafos = (t) => String(t || '').split(/\n\s*\n/).map((x) => x.trim()).fi
   .cabeza .boton:hover { background: var(--tono); border-color: var(--tono); color: var(--fondo); }
   .boton--marca { background: var(--marca); border-color: var(--marca); color: var(--sobre); }
   .aviso { position: relative; } .aviso video { width: 100%; background: #000; }
-  .aviso__ver { position: absolute; left: 24px; bottom: 24px; display: inline-flex; align-items: center; gap: 12px; min-height: 60px; padding: 14px 26px; border: 0; background: var(--marca); color: var(--sobre); font-weight: 700; font-size: 1.15rem; transition: font-stretch .35s var(--salida); }
-  .aviso__ver:hover { font-stretch: 112%; } .aviso__ver span { font-weight: 450; } .aviso__ver[hidden] { display: none; }
-  @media (max-width: 560px) { .aviso__ver { position: static; width: 100%; justify-content: center; } }
+  .aviso__ver { position: absolute; inset: 0; width: 100%; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; } .aviso__ver[hidden] { display: none; }
+  .aviso__ver i { display: grid; place-items: center; width: clamp(54px, 9vw, 124px); aspect-ratio: 1; border-radius: 50%; background: var(--fondo); color: var(--tono); transition: transform .45s var(--salida); }
+  .aviso__ver i.claro { background: var(--marca); color: var(--sobre); }
+  .aviso__ver svg { width: 46%; } .aviso__ver:hover i { transform: scale(1.12); } .aviso__ver:active i { transform: scale(.96); }
 
   .presenta { display: grid; grid-template-columns: 1.3fr 1fr; gap: 34px clamp(30px, 6vw, 96px); padding-block: clamp(48px, 7vw, 96px); }
   .presenta__texto { font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.4; }

@@ -31,6 +31,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 import analitica
+import departamentos_mendoza
 
 # ─── Configuración ────────────────────────────────────────────────────────────
 
@@ -233,13 +234,30 @@ def _es_ip_publica(ip: str) -> bool:
         return False
 
 
+def _pedir_json(url: str) -> dict:
+    req = urllib.request.Request(url, headers={"User-Agent": "matidevs-portfolio/1.0"})
+    with urllib.request.urlopen(req, timeout=2.5) as r:
+        return json.loads(r.read().decode("utf-8", errors="ignore"))
+
+
+def _localidad_mendoza(ip: str) -> str | None:
+    """Localidad según db-ip.com, que distingue los departamentos del Gran Mendoza (ip-api suele decir sólo
+    «Mendoza»). None si no coincide en la provincia: con datos móviles a veces la ubica en Buenos Aires."""
+    datos = _pedir_json(f"https://api.db-ip.com/v2/free/{urllib.parse.quote(ip)}")
+    if datos.get("countryCode") == "AR" and departamentos_mendoza.es_mendoza(datos.get("stateProv")):
+        return _limpiar_ubicacion(datos.get("city"))
+    return None
+
+
 def _geolocalizar(ip: str, pais_hdr: str | None, region_hdr: str | None,
                   ciudad_hdr: str | None) -> tuple[str | None, str | None, str | None]:
-    """Obtiene (pais, region, ciudad) desde cabeceras de Cloudflare o ip-api.com (con caché en RAM)."""
+    """Obtiene (pais, region, ciudad) desde cabeceras de Cloudflare o ip-api.com (con caché en RAM).
+    En Mendoza la ciudad es el departamento, que sale de db-ip.com."""
     pais = _normalizar_pais(pais_hdr)
     region = _limpiar_ubicacion(region_hdr)
     ciudad = _limpiar_ubicacion(ciudad_hdr)
-    if (region and ciudad) or not _es_ip_publica(ip):
+    ip = ip.strip()
+    if not _es_ip_publica(ip):
         return pais, region, ciudad
 
     ahora = time.time()
@@ -247,22 +265,27 @@ def _geolocalizar(ip: str, pais_hdr: str | None, region_hdr: str | None,
         cacheado = _geo_cache.get(ip)
         if cacheado and cacheado[0] > ahora:
             _, c_pais, c_region, c_ciudad = cacheado
-            return pais or c_pais, region or c_region, ciudad or c_ciudad
+            return pais or c_pais, c_region or region, c_ciudad or ciudad
 
-    g_pais = g_region = g_ciudad = None
-    ok = False
-    try:
-        url = f"http://ip-api.com/json/{urllib.parse.quote(ip)}?fields=status,countryCode,regionName,city&lang=es"
-        req = urllib.request.Request(url, headers={"User-Agent": "matidevs-portfolio/1.0"})
-        with urllib.request.urlopen(req, timeout=2.5) as r:
-            datos = json.loads(r.read().decode("utf-8", errors="ignore"))
-        if datos.get("status") == "success":
-            g_pais = _normalizar_pais(datos.get("countryCode"))
-            g_region = _limpiar_ubicacion(datos.get("regionName"))
-            g_ciudad = _limpiar_ubicacion(datos.get("city"))
-            ok = True
-    except (OSError, ValueError):
-        pass
+    g_pais, g_region, g_ciudad = pais, region, ciudad
+    ok = bool(region and ciudad)
+    if not ok:
+        try:
+            datos = _pedir_json(f"http://ip-api.com/json/{urllib.parse.quote(ip)}?fields=status,countryCode,regionName,city&lang=es")
+            if datos.get("status") == "success":
+                g_pais = pais or _normalizar_pais(datos.get("countryCode"))
+                g_region = region or _limpiar_ubicacion(datos.get("regionName"))
+                g_ciudad = ciudad or _limpiar_ubicacion(datos.get("city"))
+                ok = True
+        except (OSError, ValueError):
+            pass
+    if g_pais in (None, "AR") and departamentos_mendoza.es_mendoza(g_region):
+        localidad = None
+        try:
+            localidad = _localidad_mendoza(ip)
+        except (OSError, ValueError):
+            ok = False  # se vuelve a intentar en unos minutos
+        g_ciudad = departamentos_mendoza.departamento(localidad or g_ciudad)
 
     with _geo_lock:
         if len(_geo_cache) >= _GEO_CACHE_MAX:
@@ -274,7 +297,7 @@ def _geolocalizar(ip: str, pais_hdr: str | None, region_hdr: str | None,
         ttl = _GEO_CACHE_TTL if ok else _GEO_CACHE_FAIL_TTL
         _geo_cache[ip] = (ahora + ttl, g_pais, g_region, g_ciudad)
 
-    return pais or g_pais, region or g_region, ciudad or g_ciudad
+    return g_pais, g_region, g_ciudad
 
 
 def _ubicacion(f: sqlite3.Row, incluir_pais: bool = False) -> str | None:

@@ -366,3 +366,68 @@ def test_csv_sin_formulas_ni_datos_personales(cliente):
     assert ";'-campana;" in lineas[2] and "=" not in r.text and "181.1.1.1" not in r.text
     crudo = Path(cliente.app_mod.DB).read_bytes()
     assert b"181.1.1.1" not in crudo and b"AppleWebKit" not in crudo
+
+
+# ─── Ubicación ───────────────────────────────────────────────────────────────
+
+IP = "8.8.8.8"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130"
+
+
+def _servicios(c, monkeypatch, dbip, ciudad="Mendoza", region="Mendoza"):
+    """Respuestas falsas de los dos servicios; si dbip es una excepción, no responde. Devuelve a quiénes se les preguntó."""
+    pedidos = []
+
+    def urlopen(req, timeout=None):
+        es_dbip = "db-ip.com" in req.full_url
+        pedidos.append("db-ip" if es_dbip else "ip-api")
+        if es_dbip and isinstance(dbip, Exception):
+            raise dbip
+        datos = {"countryCode": "AR", "stateProv": dbip[0], "city": dbip[1]} if es_dbip else {
+            "status": "success", "countryCode": "AR", "regionName": region, "city": ciudad}
+        return io.BytesIO(json.dumps(datos).encode())
+    monkeypatch.setattr(c.app_mod.urllib.request, "urlopen", urlopen)
+    return pedidos
+
+
+@pytest.mark.parametrize("localidad, esperado", [
+    ("Villa Nueva", "Guaymallén"), ("Los Corralitos", "Guaymallén"), ("Godoy Cruz", "Godoy Cruz"), ("Maipu", "Maipú"),
+    ("El Challao", "Las Heras"), ("Mendoza (Quinta Sección)", "Capital"), ("Mendoza", "Mendoza"),
+    ("San José", "San José"),  # existe en dos departamentos: no se adivina
+])
+def test_en_mendoza_se_guarda_el_departamento(cliente, monkeypatch, localidad, esperado):
+    _servicios(cliente, monkeypatch, ("Mendoza", localidad))
+    assert cliente.app_mod._geolocalizar(IP, "AR", None, None) == ("AR", "Mendoza", esperado)
+
+
+def test_db_ip_no_responde_o_dice_otra_provincia(cliente, monkeypatch):
+    geo, cache = cliente.app_mod._geolocalizar, cliente.app_mod._geo_cache
+    _servicios(cliente, monkeypatch, ("Buenos Aires F.D.", "Buenos Aires (Palermo)"))
+    assert geo(IP, "AR", None, None) == ("AR", "Mendoza", "Mendoza")
+    cache.clear()
+    _servicios(cliente, monkeypatch, OSError("sin red"), ciudad="El Challao")
+    assert geo(IP, "AR", None, None) == ("AR", "Mendoza", "Las Heras")
+
+
+def test_fuera_de_mendoza_no_se_consulta_db_ip(cliente, monkeypatch):
+    pedidos = _servicios(cliente, monkeypatch, ("Mendoza", "Villa Nueva"), ciudad="Rosario", region="Santa Fe")
+    assert cliente.app_mod._geolocalizar(IP, "AR", None, None) == ("AR", "Santa Fe", "Rosario")
+    assert pedidos == ["ip-api"]
+
+
+def test_ubicacion_con_cabeceras_y_cache(cliente, monkeypatch):
+    pedidos = _servicios(cliente, monkeypatch, ("Mendoza", "Villa Nueva"))
+    for _ in range(2):
+        assert cliente.app_mod._geolocalizar(IP, "AR", "Mendoza", "Mendoza") == ("AR", "Mendoza", "Guaymallén")
+    assert pedidos == ["db-ip"]
+    assert cliente.app_mod._geolocalizar("192.168.1.5", "AR", None, None) == ("AR", None, None)
+    assert pedidos == ["db-ip"]
+
+
+def test_el_tablero_muestra_el_departamento(cliente, monkeypatch):
+    _servicios(cliente, monkeypatch, ("Mendoza", "Villa Nueva"))
+    r = cliente.post("/api/visita", content=json.dumps({"ruta": "/"}), headers={"cf-connecting-ip": IP, "cf-ipcountry": "AR", "user-agent": UA})
+    assert r.status_code == 204
+    _entrar(cliente)
+    datos = cliente.get("/api/admin/analitica").json()
+    assert "Argentina · Mendoza - Guaymallén" in json.dumps(datos["ciudades"], ensure_ascii=False)
